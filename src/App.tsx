@@ -8,7 +8,12 @@ import { TelemetryGraph } from './components/telemetry/TelemetryGraph';
 import { TimelineBar } from './components/timeline/TimelineBar';
 import { ShortcutsModal } from './components/ui/ShortcutsModal';
 import { useWorkstationStore } from './store/useWorkstationStore';
-import { saveDocumentToLocalStorage } from './utils/persistence';
+import {
+  openStemCadDocumentNative,
+  saveDocumentToLocalStorage,
+  saveStemCadDocument,
+} from './utils/persistence';
+import { exportViewportPng } from './utils/viewportExporter';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -172,6 +177,70 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Native Electron Application Menu IPC commands
+  useEffect(() => {
+    const api = window.electronAPI;
+    if (!api?.isElectron) return;
+
+    const unsubscribe = api.onMenuCommand((command) => {
+      const state = useWorkstationStore.getState();
+      switch (command) {
+        case 'new':
+          state.newProject();
+          break;
+        case 'open':
+          void openStemCadDocumentNative().then((doc) => {
+            if (doc) state.loadDocument(doc);
+          });
+          break;
+        case 'save':
+          void saveStemCadDocument(
+            state.getDocumentSnapshot(),
+            `workstation-${new Date().toISOString().slice(0, 10)}.stemcad.json`,
+          );
+          break;
+        case 'exportPng1x':
+          exportViewportPng(1);
+          break;
+        case 'exportPng2x':
+          exportViewportPng(2);
+          break;
+        case 'undo':
+          state.undo();
+          break;
+        case 'redo':
+          state.redo();
+          break;
+        case 'playPause':
+          state.togglePlaying();
+          break;
+        case 'resetSim':
+          state.resetSimulation();
+          break;
+        case 'toggle2D':
+          state.toggle2DMode();
+          break;
+        case 'toggleGrid':
+          state.toggleShowGrid();
+          break;
+        case 'toggleAxes':
+          state.toggleShowAxes();
+          break;
+        case 'toggleFBD':
+          state.toggleShowFBD();
+          break;
+        case 'toggleTelemetry':
+          state.toggleTelemetryOpen();
+          break;
+        case 'shortcuts':
+          state.setShortcutsModalOpen(true);
+          break;
+      }
+    });
+
+    return unsubscribe;
   }, []);
 
   return (

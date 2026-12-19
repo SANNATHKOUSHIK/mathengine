@@ -182,6 +182,34 @@ export function downloadStemCadFile(doc: StemCadDocument, filename = 'scene.stem
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Saves a .stemcad.json document using the native Electron file dialog when
+ * running in Electron, or falls back to a browser download in web mode.
+ */
+export async function saveStemCadDocument(
+  doc: StemCadDocument,
+  filename = 'scene.stemcad.json',
+): Promise<boolean> {
+  const json = JSON.stringify(doc, null, 2);
+  if (window.electronAPI?.isElectron) {
+    const res = await window.electronAPI.saveStemCadDialog(json, filename);
+    return !res.canceled;
+  }
+  downloadStemCadFile(doc, filename);
+  return true;
+}
+
+/**
+ * Opens and parses a .stemcad.json document via the native Electron dialog.
+ * Returns null if canceled.
+ */
+export async function openStemCadDocumentNative(): Promise<StemCadDocument | null> {
+  if (!window.electronAPI?.isElectron) return null;
+  const res = await window.electronAPI.openStemCadDialog();
+  if (res.canceled || typeof res.content !== 'string') return null;
+  return parseStemCadJson(res.content);
+}
+
 export function saveDocumentToLocalStorage(doc: StemCadDocument): boolean {
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(doc));

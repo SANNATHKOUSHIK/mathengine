@@ -2,11 +2,47 @@
   "name": "stem-cad-workstation",
   "private": true,
   "version": "0.1.0",
+  "description": "Interactive 3D STEM CAD & Physics Workstation",
+  "author": "Sannath Koushik",
   "type": "module",
+  "main": "dist-electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && tsc -p tsconfig.electron.json && electron . --dev\"",
+    "electron:preview": "npm run build && npm run build:electron && electron .",
+    "electron:pack": "npm run build && npm run build:electron && electron-builder --dir",
+    "electron:build": "npm run build && npm run build:electron && electron-builder"
+  },
+  "build": {
+    "appId": "com.stemcad.workstation",
+    "productName": "STEM CAD Workstation",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -29,7 +65,11 @@
     "@types/react-dom": "^19.1.2",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.1.4",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wait-on": "^9.5.1"
   }
 }

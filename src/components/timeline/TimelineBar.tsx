@@ -145,23 +145,30 @@ export function TimelineBar() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <CheckCircle2
-            className={`h-3 w-3 ${
-              saveStatus === 'saved'
-                ? 'text-emerald-400'
+        <div className="flex items-center gap-3">
+          {window.electronAPI?.isElectron && (
+            <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-300 ring-1 ring-sky-500/30">
+              Desktop
+            </span>
+          )}
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2
+              className={`h-3 w-3 ${
+                saveStatus === 'saved'
+                  ? 'text-emerald-400'
+                  : saveStatus === 'saving'
+                    ? 'text-amber-400'
+                    : 'text-slate-500'
+              }`}
+            />
+            <span>
+              {saveStatus === 'saved'
+                ? `Auto-saved${lastSavedAt ? ` at ${lastSavedAt}` : ''}`
                 : saveStatus === 'saving'
-                  ? 'text-amber-400'
-                  : 'text-slate-500'
-            }`}
-          />
-          <span>
-            {saveStatus === 'saved'
-              ? `Auto-saved${lastSavedAt ? ` at ${lastSavedAt}` : ''}`
-              : saveStatus === 'saving'
-                ? 'Saving...'
-                : 'Modified'}
-          </span>
+                  ? 'Saving...'
+                  : 'Modified'}
+            </span>
+          </div>
         </div>
       </div>
     </footer>

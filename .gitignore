@@ -3,7 +3,9 @@ node_modules/
 
 # Build output
 dist/
+dist-electron/
 dist-ssr/
+release/
 *.local
 *.tsbuildinfo
 

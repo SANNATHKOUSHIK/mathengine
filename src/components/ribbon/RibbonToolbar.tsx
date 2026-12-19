@@ -42,7 +42,11 @@ import {
   type RibbonTab,
   type TransformMode,
 } from '../../store/useWorkstationStore';
-import { downloadStemCadFile, parseStemCadJson } from '../../utils/persistence';
+import {
+  openStemCadDocumentNative,
+  parseStemCadJson,
+  saveStemCadDocument,
+} from '../../utils/persistence';
 import {
   exportViewportPng,
   startViewportRecording,
@@ -192,7 +196,27 @@ export function RibbonToolbar() {
 
   const handleSaveFile = () => {
     const doc = getDocumentSnapshot();
-    downloadStemCadFile(doc, `workstation-${new Date().toISOString().slice(0, 10)}.stemcad.json`);
+    void saveStemCadDocument(
+      doc,
+      `workstation-${new Date().toISOString().slice(0, 10)}.stemcad.json`,
+    );
+  };
+
+  const handleLoadClick = async () => {
+    if (window.electronAPI?.isElectron) {
+      try {
+        const doc = await openStemCadDocumentNative();
+        if (doc) {
+          loadDocument(doc);
+          setLoadError(null);
+        }
+      } catch (err) {
+        setLoadError(err instanceof Error ? err.message : 'Failed to parse .stemcad.json');
+        setTimeout(() => setLoadError(null), 4000);
+      }
+      return;
+    }
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -357,7 +381,7 @@ export function RibbonToolbar() {
             <RibbonButton
               icon={<FolderOpen className="h-4 w-4 text-sky-400" />}
               label="Load .stemcad"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => void handleLoadClick()}
             />
             <input
               ref={fileInputRef}
