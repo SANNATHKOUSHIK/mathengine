@@ -14,6 +14,7 @@ import {
   loadDocumentFromLocalStorage,
   type StemCadDocument,
 } from '../utils/persistence';
+import type { AITutorResponse } from '../utils/aiTutorClient';
 import { useTelemetryStore } from './useTelemetryStore';
 
 export type TransformMode = 'select' | 'translate' | 'rotate' | 'scale' | 'editPivot';
@@ -295,6 +296,8 @@ interface WorkstationState {
   snapRotateDeg: number;
   snapScale: number;
   inspectorOpen: boolean;
+  rightDockMode: 'inspector' | 'aiTutor';
+  shortcutsModalOpen: boolean;
   showFBD: boolean;
   telemetryOpen: boolean;
 
@@ -322,6 +325,8 @@ interface WorkstationState {
   setTransformMode: (mode: TransformMode) => void;
   toggleSnap: () => void;
   setInspectorOpen: (open: boolean) => void;
+  setRightDockMode: (mode: 'inspector' | 'aiTutor') => void;
+  setShortcutsModalOpen: (open: boolean) => void;
   selectObject: (id: string | null, section?: InspectorSection) => void;
   setFocusedSection: (section: InspectorSection) => void;
   toggleShowGrid: () => void;
@@ -397,9 +402,10 @@ interface WorkstationState {
   ) => void;
   deleteParameter: (id: string) => void;
 
-  // Actions: Persistence
+  // Actions: Persistence & AI Bridge
   newProject: () => void;
   loadDocument: (doc: StemCadDocument) => void;
+  loadAIScene: (payload: AITutorResponse) => void;
   setSaveStatus: (status: SaveStatus, savedAt?: string) => void;
   getDocumentSnapshot: () => StemCadDocument;
 }
@@ -499,6 +505,8 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   snapRotateDeg: 15,
   snapScale: 0.1,
   inspectorOpen: true,
+  rightDockMode: 'inspector',
+  shortcutsModalOpen: false,
   showFBD: true,
   telemetryOpen: true,
 
@@ -519,10 +527,18 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   saveStatus: 'saved',
   lastSavedAt: null,
 
-  setActiveTab: (tab) => set({ activeTab: tab }),
+  setActiveTab: (tab) =>
+    set((s) => ({
+      activeTab: tab,
+      ...(tab === 'AI Tutor'
+        ? { rightDockMode: 'aiTutor' as const, inspectorOpen: true }
+        : { rightDockMode: s.rightDockMode }),
+    })),
   setTransformMode: (mode) => set({ transformMode: mode }),
   toggleSnap: () => set((s) => ({ snapEnabled: !s.snapEnabled })),
   setInspectorOpen: (open) => set({ inspectorOpen: open }),
+  setRightDockMode: (mode) => set({ rightDockMode: mode, inspectorOpen: true }),
+  setShortcutsModalOpen: (open) => set({ shortcutsModalOpen: open }),
   selectObject: (id, section) =>
     set((s) => ({
       selectedObjectId: id,
@@ -1240,6 +1256,81 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
         is2DMode: doc.is2DMode,
         isPlaying: false,
         simResetKey: s.simResetKey + 1,
+      };
+    });
+  },
+
+  loadAIScene: (payload) => {
+    useTelemetryStore.getState().clearSamples();
+    set((s) => {
+      const rawParams: Parameter[] =
+        payload.parameters && payload.parameters.length > 0
+          ? payload.parameters.map((p, idx) => ({
+              ...p,
+              id: createId(`ai_p_${idx}`),
+              value: 0,
+            }))
+          : s.parameters;
+
+      const evalRes = evaluateParameters(rawParams);
+
+      const hydratedObjects: SceneObject[] = payload.objects.map((o, idx) => ({
+        ...o,
+        id: createId(`ai_o_${idx}`),
+        geometry: {
+          ...o.geometry,
+          color: o.geometry?.color || '#38bdf8',
+          equation: o.geometry?.equation || '',
+        },
+        transform: {
+          position: o.transform?.position ?? [0, 0, 0],
+          rotation: o.transform?.rotation ?? [0, 0, 0],
+          scale: o.transform?.scale ?? [1, 1, 1],
+          pivot: o.transform?.pivot ?? [0, 0, 0],
+        },
+        physics: {
+          enabled: o.physics?.enabled ?? false,
+          bodyType: o.physics?.bodyType ?? 'dynamic',
+          mass: o.physics?.mass ?? 1,
+          restitution: o.physics?.restitution ?? 0.5,
+          friction: o.physics?.friction ?? 0.4,
+          initialVelocity: o.physics?.initialVelocity ?? [0, 0, 0],
+          forces: (o.physics?.forces ?? []).map((f, fIdx) => ({
+            ...f,
+            id: f.id || createId(`ai_f_${fIdx}`),
+          })),
+        },
+        derived: (o.derived ?? []).map((d, dIdx) => ({
+          ...d,
+          id: d.id || createId(`ai_d_${dIdx}`),
+        })),
+      }));
+
+      const preferredSelected =
+        hydratedObjects.find(
+          (o) =>
+            (o.physics.enabled && o.physics.bodyType === 'dynamic') ||
+            o.geometry.kind === 'particle' ||
+            o.geometry.kind === 'equation_1d',
+        ) ?? hydratedObjects[0];
+
+      return {
+        ...withHistoryCommit(s),
+        parameters: evalRes.parameters,
+        parameterErrors: evalRes.errors,
+        parameterScope: evalRes.scope,
+        objects: hydratedObjects,
+        mathGraph: evaluateMathGraph(hydratedObjects, evalRes.scope),
+        selectedObjectId: preferredSelected?.id ?? null,
+        isPlaying: false,
+        globalTime: 0,
+        simResetKey: s.simResetKey + 1,
+        cameraRequest: payload.cameraPreset
+          ? {
+              id: (s.cameraRequest?.id ?? 0) + 1,
+              preset: payload.cameraPreset,
+            }
+          : s.cameraRequest,
       };
     });
   },

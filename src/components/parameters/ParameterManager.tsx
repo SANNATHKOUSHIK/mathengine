@@ -2,7 +2,7 @@ import { AlertCircle, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useWorkstationStore } from '../../store/useWorkstationStore';
 import { formatNumeric } from '../../utils/mathEval';
 
-export function ParameterManager() {
+export function ParameterManager({ height = 270 }: { height?: number }) {
   const parameters = useWorkstationStore((s) => s.parameters);
   const parameterErrors = useWorkstationStore((s) => s.parameterErrors);
   const addParameter = useWorkstationStore((s) => s.addParameter);
@@ -12,7 +12,10 @@ export function ParameterManager() {
   const commitTransaction = useWorkstationStore((s) => s.commitTransaction);
 
   return (
-    <section className="flex h-[270px] shrink-0 flex-col bg-slate-900">
+    <section
+      style={{ height }}
+      className="flex shrink-0 flex-col bg-slate-900"
+    >
       <div className="flex h-8 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/60 px-3">
         <div className="flex items-center gap-1.5">
           <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />

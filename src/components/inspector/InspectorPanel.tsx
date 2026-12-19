@@ -28,6 +28,7 @@ import {
 } from '../../utils/mathAnalysis';
 import { KatexFormula } from '../math/KatexFormula';
 import { LiveMathInput } from '../math/LiveMathInput';
+import { AITutorPanel } from '../ai/AITutorPanel';
 
 interface Vec3RowProps {
   label: string;
@@ -184,9 +185,11 @@ function SectionCard({
   );
 }
 
-export function InspectorPanel() {
+export function InspectorPanel({ width = 290 }: { width?: number }) {
   const inspectorOpen = useWorkstationStore((s) => s.inspectorOpen);
   const setInspectorOpen = useWorkstationStore((s) => s.setInspectorOpen);
+  const rightDockMode = useWorkstationStore((s) => s.rightDockMode);
+  const setRightDockMode = useWorkstationStore((s) => s.setRightDockMode);
   const focusedSection = useWorkstationStore((s) => s.focusedSection);
 
   const selectedObject = useWorkstationStore((s) =>
@@ -235,15 +238,40 @@ export function InspectorPanel() {
 
   if (!inspectorOpen) {
     return (
-      <aside className="flex w-7 shrink-0 flex-col items-center border-l border-slate-800 bg-slate-900 py-2">
+      <aside className="flex w-7 shrink-0 flex-col items-center gap-2 border-l border-slate-800 bg-slate-900 py-2">
         <button
           type="button"
-          onClick={() => setInspectorOpen(true)}
+          onClick={() => {
+            setRightDockMode('inspector');
+            setInspectorOpen(true);
+          }}
           title="Expand Inspector"
           className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
         >
           <Sliders className="h-4 w-4" />
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setRightDockMode('aiTutor');
+            setInspectorOpen(true);
+          }}
+          title="Open AI Tutor"
+          className="rounded p-1 text-indigo-400 hover:bg-slate-800 hover:text-indigo-200"
+        >
+          <Sparkles className="h-4 w-4" />
+        </button>
+      </aside>
+    );
+  }
+
+  if (rightDockMode === 'aiTutor') {
+    return (
+      <aside
+        style={{ width }}
+        className="flex shrink-0 flex-col border-l border-slate-800 bg-slate-900/95"
+      >
+        <AITutorPanel />
       </aside>
     );
   }
@@ -301,7 +329,10 @@ export function InspectorPanel() {
   };
 
   return (
-    <aside className="flex w-[290px] shrink-0 flex-col border-l border-slate-800 bg-slate-900/95">
+    <aside
+      style={{ width }}
+      className="flex shrink-0 flex-col border-l border-slate-800 bg-slate-900/95"
+    >
       {/* Header */}
       <div className="flex h-8 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/60 px-3">
         <div className="flex items-center gap-1.5">
@@ -310,14 +341,25 @@ export function InspectorPanel() {
             Inspector
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setInspectorOpen(false)}
-          title="Collapse Inspector"
-          className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setRightDockMode('aiTutor')}
+            title="Switch to AI Tutor"
+            className="flex items-center gap-1 rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] text-indigo-300 hover:bg-indigo-500/25"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>AI Tutor</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setInspectorOpen(false)}
+            title="Collapse Inspector"
+            className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {!selectedObject ? (

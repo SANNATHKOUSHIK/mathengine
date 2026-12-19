@@ -12,6 +12,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useWorkstationStore } from '../../store/useWorkstationStore';
 import { SceneObjectNode } from './SceneObjectNode';
 import { PhysicsWorld } from './PhysicsWorld';
+import { registerViewportBridge } from '../../utils/viewportExporter';
 
 function CameraController() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -99,6 +100,17 @@ function SimulationClockDriver() {
       advanceGlobalTime(Math.min(delta, 0.05));
     }
   });
+
+  return null;
+}
+
+function ViewportExportRegistrar() {
+  const { gl, scene, camera } = useThree();
+
+  useEffect(() => {
+    registerViewportBridge({ gl, scene, camera });
+    return () => registerViewportBridge(null);
+  }, [gl, scene, camera]);
 
   return null;
 }
@@ -195,6 +207,7 @@ export function ViewportCanvas() {
         {/* OrbitControls & Smooth 2D/3D/Preset Camera Transitions */}
         <CameraController />
         <SimulationClockDriver />
+        <ViewportExportRegistrar />
 
         {/* Fusion-style ViewCube / GizmoHelper */}
         <GizmoHelper alignment="bottom-right" margin={[72, 72]}>

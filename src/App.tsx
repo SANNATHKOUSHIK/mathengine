@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { RibbonToolbar } from './components/ribbon/RibbonToolbar';
 import { SceneBrowser } from './components/browser/SceneBrowser';
 import { ParameterManager } from './components/parameters/ParameterManager';
@@ -6,6 +6,7 @@ import { ViewportCanvas } from './components/viewport/ViewportCanvas';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { TelemetryGraph } from './components/telemetry/TelemetryGraph';
 import { TimelineBar } from './components/timeline/TimelineBar';
+import { ShortcutsModal } from './components/ui/ShortcutsModal';
 import { useWorkstationStore } from './store/useWorkstationStore';
 import { saveDocumentToLocalStorage } from './utils/persistence';
 
@@ -29,9 +30,50 @@ export function App() {
   const showGrid = useWorkstationStore((s) => s.showGrid);
   const showAxes = useWorkstationStore((s) => s.showAxes);
   const is2DMode = useWorkstationStore((s) => s.is2DMode);
+  const inspectorOpen = useWorkstationStore((s) => s.inspectorOpen);
 
   const getDocumentSnapshot = useWorkstationStore((s) => s.getDocumentSnapshot);
   const setSaveStatus = useWorkstationStore((s) => s.setSaveStatus);
+
+  // Responsive dock sizing
+  const [leftDockWidth, setLeftDockWidth] = useState(300);
+  const [rightDockWidth, setRightDockWidth] = useState(296);
+  const [paramHeight, setParamHeight] = useState(270);
+
+  const startDrag = (
+    axis: 'left' | 'right' | 'param',
+    startClient: number,
+    initialSize: number,
+  ) => {
+    const onMove = (ev: PointerEvent) => {
+      const delta =
+        axis === 'left'
+          ? ev.clientX - startClient
+          : axis === 'right'
+            ? startClient - ev.clientX
+            : startClient - ev.clientY;
+
+      if (axis === 'left') {
+        setLeftDockWidth(Math.max(240, Math.min(460, initialSize + delta)));
+      } else if (axis === 'right') {
+        setRightDockWidth(Math.max(260, Math.min(460, initialSize + delta)));
+      } else {
+        setParamHeight(Math.max(170, Math.min(440, initialSize + delta)));
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+
+    document.body.style.cursor = axis === 'param' ? 'row-resize' : 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
 
   // Debounced localStorage auto-save
   useEffect(() => {
@@ -68,6 +110,11 @@ export function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const state = useWorkstationStore.getState();
 
+      if (e.key === 'Escape' && state.shortcutsModalOpen) {
+        state.setShortcutsModalOpen(false);
+        return;
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
@@ -85,6 +132,12 @@ export function App() {
       }
 
       if (isTypingTarget(e.target)) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        state.setShortcutsModalOpen(!state.shortcutsModalOpen);
+        return;
+      }
 
       switch (e.key.toLowerCase()) {
         case 'q':
@@ -126,21 +179,46 @@ export function App() {
       <RibbonToolbar />
 
       <main className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Dock (~300px, 2 Stacked Panels) */}
-        <aside className="flex w-[300px] shrink-0 flex-col border-r border-slate-800 bg-slate-900">
+        {/* Left Dock (Resizable, 2 Stacked Panels) */}
+        <aside
+          style={{ width: leftDockWidth }}
+          className="flex shrink-0 flex-col border-r border-slate-800 bg-slate-900"
+        >
           <SceneBrowser />
-          <ParameterManager />
+          <div
+            onPointerDown={(e) => startDrag('param', e.clientY, paramHeight)}
+            title="Drag to resize Parameter Table"
+            className="h-1 shrink-0 cursor-row-resize bg-slate-800/80 transition-colors hover:bg-sky-500/60"
+          />
+          <ParameterManager height={paramHeight} />
         </aside>
+
+        {/* Left Dock Vertical Resize Handle */}
+        <div
+          onPointerDown={(e) => startDrag('left', e.clientX, leftDockWidth)}
+          title="Drag to resize Left Dock"
+          className="w-1 shrink-0 cursor-col-resize bg-slate-900 transition-colors hover:bg-sky-500/60"
+        />
 
         {/* Center 3D Viewport */}
         <ViewportCanvas />
 
-        {/* Right Dock (~290px, Collapsible Inspector) */}
-        <InspectorPanel />
+        {/* Right Dock Vertical Resize Handle */}
+        {inspectorOpen && (
+          <div
+            onPointerDown={(e) => startDrag('right', e.clientX, rightDockWidth)}
+            title="Drag to resize Right Dock"
+            className="w-1 shrink-0 cursor-col-resize bg-slate-900 transition-colors hover:bg-sky-500/60"
+          />
+        )}
+
+        {/* Right Dock (Collapsible & Resizable Inspector / AI Tutor) */}
+        <InspectorPanel width={rightDockWidth} />
       </main>
 
       <TelemetryGraph />
       <TimelineBar />
+      <ShortcutsModal />
     </div>
   );
 }

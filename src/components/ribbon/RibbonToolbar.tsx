@@ -1,14 +1,16 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Axis3d,
   Box,
+  Camera,
   Circle,
   Crosshair,
   Download,
   FilePlus2,
   FolderOpen,
   Grid3x3,
+  HelpCircle,
   Magnet,
   Maximize2,
   MousePointer,
@@ -25,8 +27,10 @@ import {
   Sparkles,
   Spline,
   Square,
+  Square as StopSquare,
   Triangle,
   Undo2,
+  Video,
   Waves,
   Zap,
 } from 'lucide-react';
@@ -39,6 +43,11 @@ import {
   type TransformMode,
 } from '../../store/useWorkstationStore';
 import { downloadStemCadFile, parseStemCadJson } from '../../utils/persistence';
+import {
+  exportViewportPng,
+  startViewportRecording,
+  stopViewportRecording,
+} from '../../utils/viewportExporter';
 
 const TABS: RibbonTab[] = ['Home', 'Math', 'Physics', 'Simulate', 'View', 'AI Tutor'];
 const TIME_SCALES = [0.25, 0.5, 1, 2];
@@ -138,10 +147,48 @@ export function RibbonToolbar() {
   const toggleTelemetryOpen = useWorkstationStore((s) => s.toggleTelemetryOpen);
   const inspectorOpen = useWorkstationStore((s) => s.inspectorOpen);
   const setInspectorOpen = useWorkstationStore((s) => s.setInspectorOpen);
+  const setRightDockMode = useWorkstationStore((s) => s.setRightDockMode);
+  const setShortcutsModalOpen = useWorkstationStore((s) => s.setShortcutsModalOpen);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmNew, setConfirmNew] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!isRecording) {
+      setRecordSeconds(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isRecording]);
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      stopViewportRecording();
+      setIsRecording(false);
+    } else {
+      const started = startViewportRecording(() => setIsRecording(false));
+      if (started) {
+        setIsRecording(true);
+      } else {
+        setLoadError('Video recording unsupported in this browser.');
+        setTimeout(() => setLoadError(null), 4000);
+      }
+    }
+  };
+
+  const formatRecTime = (sec: number) => {
+    const m = Math.floor(sec / 60)
+      .toString()
+      .padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
 
   const handleSaveFile = () => {
     const doc = getDocumentSnapshot();
@@ -251,6 +298,17 @@ export function RibbonToolbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          {isRecording && (
+            <button
+              type="button"
+              onClick={handleToggleRecording}
+              title="Click to stop recording and download video"
+              className="flex items-center gap-1.5 rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-300 ring-1 ring-rose-500/50"
+            >
+              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
+              <span>REC {formatRecTime(recordSeconds)}</span>
+            </button>
+          )}
           {loadError && (
             <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[11px] text-rose-300 ring-1 ring-rose-500/40">
               {loadError}
@@ -258,8 +316,17 @@ export function RibbonToolbar() {
           )}
           <button
             type="button"
+            onClick={() => setShortcutsModalOpen(true)}
+            title="Keyboard Shortcuts (?)"
+            className="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            <span>?</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setInspectorOpen(!inspectorOpen)}
-            title="Toggle Right Inspector"
+            title="Toggle Right Dock"
             className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition-colors ${
               inspectorOpen
                 ? 'bg-slate-800 text-slate-200'
@@ -267,7 +334,7 @@ export function RibbonToolbar() {
             }`}
           >
             <PanelRight className="h-3.5 w-3.5" />
-            <span>Inspector</span>
+            <span>Right Dock</span>
           </button>
         </div>
       </div>
@@ -337,6 +404,34 @@ export function RibbonToolbar() {
               label={snapEnabled ? 'Snap On' : 'Snap Off'}
               active={snapEnabled}
               onClick={toggleSnap}
+            />
+
+            <RibbonDivider />
+
+            <RibbonButton
+              icon={<Camera className="h-4 w-4 text-sky-400" />}
+              label="PNG 1x"
+              onClick={() => exportViewportPng(1)}
+              title="Export 1x PNG snapshot"
+            />
+            <RibbonButton
+              icon={<Camera className="h-4 w-4 text-indigo-400" />}
+              label="PNG 2x"
+              onClick={() => exportViewportPng(2)}
+              title="Export high-resolution 2x PNG snapshot"
+            />
+            <RibbonButton
+              icon={
+                isRecording ? (
+                  <StopSquare className="h-4 w-4 text-rose-400" />
+                ) : (
+                  <Video className="h-4 w-4 text-rose-400" />
+                )
+              }
+              label={isRecording ? 'Stop Rec' : 'Record Video'}
+              active={isRecording}
+              onClick={handleToggleRecording}
+              title="Record 60fps viewport video"
             />
           </>
         )}
@@ -519,17 +614,46 @@ export function RibbonToolbar() {
               active={showFBD}
               onClick={toggleShowFBD}
             />
+
+            <RibbonDivider />
+
+            <RibbonButton
+              icon={<Camera className="h-4 w-4 text-sky-400" />}
+              label="PNG 1x"
+              onClick={() => exportViewportPng(1)}
+            />
+            <RibbonButton
+              icon={<Camera className="h-4 w-4 text-indigo-400" />}
+              label="PNG 2x"
+              onClick={() => exportViewportPng(2)}
+            />
+            <RibbonButton
+              icon={
+                isRecording ? (
+                  <StopSquare className="h-4 w-4 text-rose-400" />
+                ) : (
+                  <Video className="h-4 w-4 text-rose-400" />
+                )
+              }
+              label={isRecording ? 'Stop Rec' : 'Record'}
+              active={isRecording}
+              onClick={handleToggleRecording}
+            />
           </>
         )}
 
         {activeTab === 'AI Tutor' && (
           <div className="flex items-center gap-3 px-1 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-1.5 rounded bg-indigo-500/15 px-2.5 py-1 font-medium text-indigo-300 ring-1 ring-indigo-500/30">
+            <button
+              type="button"
+              onClick={() => setRightDockMode('aiTutor')}
+              className="inline-flex items-center gap-1.5 rounded bg-indigo-500/20 px-2.5 py-1.5 font-medium text-indigo-200 ring-1 ring-indigo-500/40 hover:bg-indigo-500/30"
+            >
               <Sparkles className="h-3.5 w-3.5" />
-              AI Tutor JSON Bridge
-            </span>
+              Open AI Tutor Drawer
+            </button>
             <span className="text-slate-400">
-              Configured to hydrate Global Parameters &amp; SceneObject folders directly from textbook problems in Milestone 4.
+              Convert JEE / textbook physics &amp; calculus problems into live 3D SceneObject folders or try the offline Demo Presets in the Right Dock.
             </span>
           </div>
         )}
