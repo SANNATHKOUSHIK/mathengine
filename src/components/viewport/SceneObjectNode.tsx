@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Line, TransformControls } from '@react-three/drei';
 import {
   RigidBody,
@@ -13,6 +13,11 @@ import {
   type SceneObject,
 } from '../../store/useWorkstationStore';
 import { useTelemetryStore } from '../../store/useTelemetryStore';
+import {
+  clearLiveObjectWorldPosition,
+  getLiveObjectWorldPosition,
+  setLiveObjectWorldPosition,
+} from '../../utils/liveTransforms';
 import { degToRad } from '../../utils/pivotMath';
 import { Curve1DRenderer } from './renderers/Curve1DRenderer';
 import { Surface2DRenderer } from './renderers/Surface2DRenderer';
@@ -217,13 +222,24 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
     rotation[2],
   ]);
 
-  // Per-frame Rapier force application, FBD tracking, and telemetry sampling
+  // Per-frame Rapier force application, FBD tracking, live measurement registry, and telemetry sampling
+  useEffect(() => {
+    return () => clearLiveObjectWorldPosition(object.id);
+  }, [object.id]);
+
   useFrame((state) => {
-    if (!object.visible || !object.physics.enabled) return;
+    if (!object.visible) return;
+    if (!object.physics.enabled) {
+      if (object.geometry.kind !== 'particle') {
+        setLiveObjectWorldPosition(object.id, worldPivotPos);
+      }
+      return;
+    }
     const rb = rbRef.current;
     if (!rb) return;
 
     const pos = rb.translation();
+    setLiveObjectWorldPosition(object.id, [pos.x, pos.y, pos.z]);
     if (fbdGroupRef.current) {
       fbdGroupRef.current.position.set(pos.x, pos.y, pos.z);
     }
@@ -411,6 +427,32 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
     }
   };
 
+  const handleObjectClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    const state = useWorkstationStore.getState();
+    if (state.measureMode) {
+      const liveBase = getLiveObjectWorldPosition(object.id) ?? worldPivotPos;
+      const snapCenter =
+        object.geometry.kind === 'primitive_sphere' ||
+        object.geometry.kind === 'primitive_box' ||
+        object.geometry.kind === 'particle' ||
+        object.geometry.kind === 'equation_3d';
+      state.addMeasurePoint({
+        point: [e.point.x, e.point.y, e.point.z],
+        objectId: object.id,
+        localOffset: snapCenter
+          ? [0, 0, 0]
+          : [
+              e.point.x - liveBase[0],
+              e.point.y - liveBase[1],
+              e.point.z - liveBase[2],
+            ],
+      });
+      return;
+    }
+    selectObject(object.id);
+  };
+
   const colliderKey = `${object.id}_${object.physics.bodyType}_${scale[0]}_${scale[1]}_${scale[2]}_${dims.radius ?? ''}_${dims.width ?? ''}_${dims.height ?? ''}_${dims.depth ?? ''}`;
 
   return (
@@ -440,10 +482,7 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
           >
             <group
               scale={scale}
-              onClick={(e) => {
-                e.stopPropagation();
-                selectObject(object.id);
-              }}
+              onClick={handleObjectClick}
             >
               <group position={[-pivot[0], -pivot[1], -pivot[2]]}>
                 {renderGeometryContent()}
@@ -484,10 +523,7 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
           position={worldPivotPos}
           rotation={rotation}
           scale={scale}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectObject(object.id);
-          }}
+          onClick={handleObjectClick}
         >
           <group position={[-pivot[0], -pivot[1], -pivot[2]]}>
             {renderGeometryContent()}

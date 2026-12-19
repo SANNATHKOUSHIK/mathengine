@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Html, Line } from '@react-three/drei';
 import {
   useWorkstationStore,
   type SceneObject,
 } from '../../../store/useWorkstationStore';
+import { setLiveObjectWorldPosition } from '../../../utils/liveTransforms';
 import { formatNumeric } from '../../../utils/mathEval';
 
 interface ParticleRendererProps {
@@ -80,6 +81,23 @@ export function ParticleRenderer({
     }
     return [0, 0, 0];
   }, [entry, globalTime]);
+
+  useEffect(() => {
+    const [px, py, pz] = object.transform.position;
+    setLiveObjectWorldPosition(object.id, [
+      px + currentPos[0],
+      py + currentPos[1],
+      pz + currentPos[2],
+    ]);
+  }, [
+    object.id,
+    object.transform.position[0],
+    object.transform.position[1],
+    object.transform.position[2],
+    currentPos[0],
+    currentPos[1],
+    currentPos[2],
+  ]);
 
   return (
     <group

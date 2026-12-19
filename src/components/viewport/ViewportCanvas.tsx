@@ -12,7 +12,9 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useWorkstationStore } from '../../store/useWorkstationStore';
 import { SceneObjectNode } from './SceneObjectNode';
 import { PhysicsWorld } from './PhysicsWorld';
-import { registerViewportBridge } from '../../utils/viewportExporter';
+import { ExportBridge } from './ExportBridge';
+import { MeasurementTool } from './MeasurementTool';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 function CameraController() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -104,17 +106,6 @@ function SimulationClockDriver() {
   return null;
 }
 
-function ViewportExportRegistrar() {
-  const { gl, scene, camera } = useThree();
-
-  useEffect(() => {
-    registerViewportBridge({ gl, scene, camera });
-    return () => registerViewportBridge(null);
-  }, [gl, scene, camera]);
-
-  return null;
-}
-
 function WorldAxes() {
   return (
     <group>
@@ -151,72 +142,100 @@ export function ViewportCanvas() {
   const showGrid = useWorkstationStore((s) => s.showGrid);
   const showAxes = useWorkstationStore((s) => s.showAxes);
   const selectObject = useWorkstationStore((s) => s.selectObject);
+  const measureMode = useWorkstationStore((s) => s.measureMode);
+  const pendingMeasureStart = useWorkstationStore((s) => s.pendingMeasureStart);
+  const setMeasureMode = useWorkstationStore((s) => s.setMeasureMode);
 
   return (
     <div className="relative h-full w-full flex-1 bg-slate-950">
-      <Canvas
-        shadows
-        dpr={[1, 2]}
-        camera={{ position: [12, 10, 12], fov: 45, near: 0.1, far: 5000 }}
-        onPointerMissed={() => selectObject(null)}
-      >
-        <color attach="background" args={['#0f172a']} />
-        <fog attach="fog" args={['#0f172a', 150, 2500]} />
+      {measureMode && (
+        <div className="pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-500/50 bg-slate-950/90 px-3 py-1 text-xs text-cyan-200 shadow-lg backdrop-blur">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
+          <span>
+            {pendingMeasureStart
+              ? 'Measure Mode: Click Point B or second object'
+              : 'Measure Mode: Click Point A or first object'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMeasureMode(false)}
+            className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700 hover:text-white"
+          >
+            Esc
+          </button>
+        </div>
+      )}
 
-        {/* Lighting */}
-        <ambientLight intensity={0.55} />
-        <hemisphereLight args={['#cbd5e1', '#1e293b', 0.45]} />
-        <directionalLight
-          position={[14, 22, 12]}
-          intensity={1.35}
-          castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-camera-near={0.5}
-          shadow-camera-far={100}
-          shadow-camera-left={-20}
-          shadow-camera-right={20}
-          shadow-camera-top={20}
-          shadow-camera-bottom={-20}
-        />
+      <ErrorBoundary fallbackTitle="3D Viewport Render Error">
+        <Canvas
+          shadows
+          dpr={[1, 2]}
+          camera={{ position: [12, 10, 12], fov: 45, near: 0.1, far: 5000 }}
+          onPointerMissed={() => {
+            if (!measureMode) selectObject(null);
+          }}
+        >
+          <color attach="background" args={['#0f172a']} />
+          <fog attach="fog" args={['#0f172a', 150, 2500]} />
 
-        {/* Infinite CAD Grid & Axes */}
-        {showGrid && (
-          <Grid
-            infiniteGrid
-            position={[0, -0.002, 0]}
-            cellSize={1}
-            cellThickness={0.55}
-            cellColor="#1e293b"
-            sectionSize={5}
-            sectionThickness={1.1}
-            sectionColor="#334155"
-            fadeDistance={180}
-            fadeStrength={2.2}
+          {/* Lighting */}
+          <ambientLight intensity={0.55} />
+          <hemisphereLight args={['#cbd5e1', '#1e293b', 0.45]} />
+          <directionalLight
+            position={[14, 22, 12]}
+            intensity={1.35}
+            castShadow
+            shadow-mapSize-width={2048}
+            shadow-mapSize-height={2048}
+            shadow-camera-near={0.5}
+            shadow-camera-far={100}
+            shadow-camera-left={-20}
+            shadow-camera-right={20}
+            shadow-camera-top={20}
+            shadow-camera-bottom={-20}
           />
-        )}
-        {showAxes && <WorldAxes />}
 
-        {/* Scene Objects wrapped in Rapier PhysicsWorld */}
-        <PhysicsWorld>
-          {objects.map((obj) => (
-            <SceneObjectNode key={obj.id} object={obj} />
-          ))}
-        </PhysicsWorld>
+          {/* Infinite CAD Grid & Axes */}
+          {showGrid && (
+            <Grid
+              infiniteGrid
+              position={[0, -0.002, 0]}
+              cellSize={1}
+              cellThickness={0.55}
+              cellColor="#1e293b"
+              sectionSize={5}
+              sectionThickness={1.1}
+              sectionColor="#334155"
+              fadeDistance={180}
+              fadeStrength={2.2}
+            />
+          )}
+          {showAxes && <WorldAxes />}
 
-        {/* OrbitControls & Smooth 2D/3D/Preset Camera Transitions */}
-        <CameraController />
-        <SimulationClockDriver />
-        <ViewportExportRegistrar />
+          {/* Scene Objects wrapped in Rapier PhysicsWorld */}
+          <PhysicsWorld>
+            {objects.map((obj) => (
+              <SceneObjectNode key={obj.id} object={obj} />
+            ))}
+          </PhysicsWorld>
 
-        {/* Fusion-style ViewCube / GizmoHelper */}
-        <GizmoHelper alignment="bottom-right" margin={[72, 72]}>
-          <GizmoViewport
-            axisColors={['#ef4444', '#22c55e', '#3b82f6']}
-            labelColor="#f8fafc"
-          />
-        </GizmoHelper>
-      </Canvas>
+          {/* Interactive 3D Measurement Lines */}
+          <MeasurementTool />
+
+          {/* OrbitControls, Clock, and Media ExportBridge */}
+          <CameraController />
+          <SimulationClockDriver />
+          <ExportBridge />
+
+          {/* Fusion-style ViewCube / GizmoHelper */}
+          <GizmoHelper alignment="bottom-right" margin={[72, 72]}>
+            <GizmoViewport
+              axisColors={['#ef4444', '#22c55e', '#3b82f6']}
+              labelColor="#f8fafc"
+            />
+          </GizmoHelper>
+        </Canvas>
+      </ErrorBoundary>
     </div>
   );
 }

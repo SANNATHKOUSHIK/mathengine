@@ -115,8 +115,23 @@ export function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const state = useWorkstationStore.getState();
 
-      if (e.key === 'Escape' && state.shortcutsModalOpen) {
-        state.setShortcutsModalOpen(false);
+      if (e.key === 'Escape') {
+        if (state.shortcutsModalOpen) {
+          state.setShortcutsModalOpen(false);
+          return;
+        }
+        if (state.measureMode) {
+          state.setMeasureMode(false);
+          return;
+        }
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void saveStemCadDocument(
+          state.getDocumentSnapshot(),
+          `workstation-${new Date().toISOString().slice(0, 10)}.stemcad.json`,
+        );
         return;
       }
 
@@ -159,6 +174,9 @@ export function App() {
           break;
         case 'p':
           state.setTransformMode('editPivot');
+          break;
+        case 'm':
+          state.toggleMeasureMode();
           break;
         case ' ':
           e.preventDefault();

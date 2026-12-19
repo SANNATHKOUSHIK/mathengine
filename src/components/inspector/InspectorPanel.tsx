@@ -29,6 +29,8 @@ import {
 import { KatexFormula } from '../math/KatexFormula';
 import { LiveMathInput } from '../math/LiveMathInput';
 import { AITutorPanel } from '../ai/AITutorPanel';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
+import { sanitizeForMathJS } from '../../utils/sanitizeMath';
 
 interface Vec3RowProps {
   label: string;
@@ -466,14 +468,29 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             highlighted={focusedSection === 'geometry'}
             sectionRef={geometryRef}
           >
-            <LiveMathInput
-              value={selectedObject.geometry.equation}
-              onChange={(expr) =>
-                updateObjectGeometry(selectedObject.id, {
-                  equation: expr,
-                })
-              }
-            />
+            <ErrorBoundary
+              fallbackRender={() => (
+                <input
+                  type="text"
+                  value={selectedObject.geometry.equation}
+                  onChange={(e) =>
+                    updateObjectGeometry(selectedObject.id, {
+                      equation: sanitizeForMathJS(e.target.value),
+                    })
+                  }
+                  className="w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-1 font-mono text-xs text-sky-300 outline-none focus:border-sky-500"
+                />
+              )}
+            >
+              <LiveMathInput
+                value={selectedObject.geometry.equation}
+                onChange={(expr) =>
+                  updateObjectGeometry(selectedObject.id, {
+                    equation: expr,
+                  })
+                }
+              />
+            </ErrorBoundary>
 
             {/* Rendered KaTeX Preview */}
             {selectedObject.geometry.equation && (

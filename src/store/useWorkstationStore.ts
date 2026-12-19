@@ -100,6 +100,18 @@ export interface CameraRequest {
   to2D?: boolean;
 }
 
+export interface MeasurementPoint {
+  point: [number, number, number];
+  objectId?: string;
+  localOffset?: [number, number, number];
+}
+
+export interface MeasurementItem {
+  id: string;
+  a: MeasurementPoint;
+  b: MeasurementPoint;
+}
+
 interface HistorySnapshot {
   parameters: Parameter[];
   objects: SceneObject[];
@@ -300,6 +312,10 @@ interface WorkstationState {
   shortcutsModalOpen: boolean;
   showFBD: boolean;
   telemetryOpen: boolean;
+  measureMode: boolean;
+  pendingMeasureStart: MeasurementPoint | null;
+  measurements: MeasurementItem[];
+  autoPlayOnRecord: boolean;
 
   // Viewport & Simulation State
   isPlaying: boolean;
@@ -333,6 +349,11 @@ interface WorkstationState {
   toggleShowAxes: () => void;
   toggleShowFBD: () => void;
   toggleTelemetryOpen: () => void;
+  toggleMeasureMode: () => void;
+  setMeasureMode: (active: boolean) => void;
+  addMeasurePoint: (pt: MeasurementPoint) => void;
+  clearMeasurements: () => void;
+  toggleAutoPlayOnRecord: () => void;
   toggle2DMode: () => void;
   requestCameraPreset: (preset: CameraPreset) => void;
 
@@ -509,6 +530,10 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   shortcutsModalOpen: false,
   showFBD: true,
   telemetryOpen: true,
+  measureMode: false,
+  pendingMeasureStart: null,
+  measurements: [],
+  autoPlayOnRecord: true,
 
   isPlaying: false,
   globalTime: initial.globalTime,
@@ -549,6 +574,38 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   toggleShowAxes: () => set((s) => ({ showAxes: !s.showAxes, saveStatus: 'unsaved' })),
   toggleShowFBD: () => set((s) => ({ showFBD: !s.showFBD })),
   toggleTelemetryOpen: () => set((s) => ({ telemetryOpen: !s.telemetryOpen })),
+  toggleMeasureMode: () =>
+    set((s) => ({
+      measureMode: !s.measureMode,
+      pendingMeasureStart: null,
+    })),
+  setMeasureMode: (active) =>
+    set({
+      measureMode: active,
+      pendingMeasureStart: null,
+    }),
+  addMeasurePoint: (pt) =>
+    set((s) => {
+      if (!s.pendingMeasureStart) {
+        return { pendingMeasureStart: pt };
+      }
+      const nextItem: MeasurementItem = {
+        id: createId('meas'),
+        a: s.pendingMeasureStart,
+        b: pt,
+      };
+      return {
+        pendingMeasureStart: null,
+        measurements: [...s.measurements, nextItem],
+      };
+    }),
+  clearMeasurements: () =>
+    set({
+      pendingMeasureStart: null,
+      measurements: [],
+    }),
+  toggleAutoPlayOnRecord: () =>
+    set((s) => ({ autoPlayOnRecord: !s.autoPlayOnRecord })),
   toggle2DMode: () =>
     set((s) => {
       const next2D = !s.is2DMode;

@@ -23,11 +23,13 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
+  Ruler,
   Shield,
   Sparkles,
   Spline,
   Square,
   Square as StopSquare,
+  Trash2,
   Triangle,
   Undo2,
   Video,
@@ -149,6 +151,13 @@ export function RibbonToolbar() {
   const toggleShowFBD = useWorkstationStore((s) => s.toggleShowFBD);
   const telemetryOpen = useWorkstationStore((s) => s.telemetryOpen);
   const toggleTelemetryOpen = useWorkstationStore((s) => s.toggleTelemetryOpen);
+  const measureMode = useWorkstationStore((s) => s.measureMode);
+  const toggleMeasureMode = useWorkstationStore((s) => s.toggleMeasureMode);
+  const measurements = useWorkstationStore((s) => s.measurements);
+  const clearMeasurements = useWorkstationStore((s) => s.clearMeasurements);
+  const autoPlayOnRecord = useWorkstationStore((s) => s.autoPlayOnRecord);
+  const toggleAutoPlayOnRecord = useWorkstationStore((s) => s.toggleAutoPlayOnRecord);
+  const setPlaying = useWorkstationStore((s) => s.setPlaying);
   const inspectorOpen = useWorkstationStore((s) => s.inspectorOpen);
   const setInspectorOpen = useWorkstationStore((s) => s.setInspectorOpen);
   const setRightDockMode = useWorkstationStore((s) => s.setRightDockMode);
@@ -179,6 +188,9 @@ export function RibbonToolbar() {
       const started = startViewportRecording(() => setIsRecording(false));
       if (started) {
         setIsRecording(true);
+        if (autoPlayOnRecord && !isPlaying) {
+          setPlaying(true);
+        }
       } else {
         setLoadError('Video recording unsupported in this browser.');
         setTimeout(() => setLoadError(null), 4000);
@@ -429,6 +441,22 @@ export function RibbonToolbar() {
               active={snapEnabled}
               onClick={toggleSnap}
             />
+            <RibbonButton
+              icon={<Ruler className={`h-4 w-4 ${measureMode ? 'text-cyan-400' : ''}`} />}
+              label="Measure"
+              shortcut="M"
+              active={measureMode}
+              onClick={toggleMeasureMode}
+              title="Measure 3D distance between objects or points (M)"
+            />
+            {measurements.length > 0 && (
+              <RibbonButton
+                icon={<Trash2 className="h-4 w-4 text-slate-400" />}
+                label={`Clear (${measurements.length})`}
+                onClick={clearMeasurements}
+                title="Clear all 3D measurements"
+              />
+            )}
 
             <RibbonDivider />
 
@@ -587,6 +615,30 @@ export function RibbonToolbar() {
               active={telemetryOpen}
               onClick={toggleTelemetryOpen}
             />
+
+            <RibbonDivider />
+
+            <RibbonButton
+              icon={
+                isRecording ? (
+                  <StopSquare className="h-4 w-4 text-rose-400" />
+                ) : (
+                  <Video className="h-4 w-4 text-rose-400" />
+                )
+              }
+              label={isRecording ? 'Stop Rec' : 'Record Video'}
+              active={isRecording}
+              onClick={handleToggleRecording}
+            />
+            <label className="flex cursor-pointer items-center gap-1.5 rounded border border-slate-800 bg-slate-950/60 px-2 py-1 text-[11px] text-slate-300">
+              <input
+                type="checkbox"
+                checked={autoPlayOnRecord}
+                onChange={toggleAutoPlayOnRecord}
+                className="accent-rose-400"
+              />
+              <span>Auto-Play on Rec</span>
+            </label>
           </>
         )}
 
@@ -638,6 +690,20 @@ export function RibbonToolbar() {
               active={showFBD}
               onClick={toggleShowFBD}
             />
+            <RibbonButton
+              icon={<Ruler className={`h-4 w-4 ${measureMode ? 'text-cyan-400' : ''}`} />}
+              label="Measure"
+              shortcut="M"
+              active={measureMode}
+              onClick={toggleMeasureMode}
+            />
+            {measurements.length > 0 && (
+              <RibbonButton
+                icon={<Trash2 className="h-4 w-4 text-slate-400" />}
+                label={`Clear (${measurements.length})`}
+                onClick={clearMeasurements}
+              />
+            )}
 
             <RibbonDivider />
 

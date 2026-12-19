@@ -13,6 +13,7 @@ const SHORTCUT_GROUPS: {
       { keys: 'E', description: 'Rotate gizmo' },
       { keys: 'R', description: 'Scale gizmo' },
       { keys: 'P', description: 'Edit local Pivot (mesh stays stationary)' },
+      { keys: 'M', description: 'Toggle 3D Distance Measure tool' },
     ],
   },
   {
@@ -20,6 +21,7 @@ const SHORTCUT_GROUPS: {
     items: [
       { keys: 'Space', description: 'Play / Pause physics & particle simulation' },
       { keys: 'Delete / Backspace', description: 'Delete selected SceneObject' },
+      { keys: 'Ctrl + S', description: 'Save .stemcad.json scene' },
       { keys: 'Ctrl + Z', description: 'Undo last edit' },
       { keys: 'Ctrl + Y / Ctrl + Shift + Z', description: 'Redo edit' },
     ],
