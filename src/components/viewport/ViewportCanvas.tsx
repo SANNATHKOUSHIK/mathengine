@@ -1,0 +1,209 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import {
+  GizmoHelper,
+  GizmoViewport,
+  Grid,
+  Line,
+  OrbitControls,
+} from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { useWorkstationStore } from '../../store/useWorkstationStore';
+import { SceneObjectNode } from './SceneObjectNode';
+import { PhysicsWorld } from './PhysicsWorld';
+
+function CameraController() {
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const cameraRequest = useWorkstationStore((s) => s.cameraRequest);
+  const { camera } = useThree();
+
+  const animatingRef = useRef(false);
+  const desiredPosRef = useRef(new THREE.Vector3(12, 10, 12));
+  const desiredTargetRef = useRef(new THREE.Vector3(0, 0, 0));
+
+  useEffect(() => {
+    if (!cameraRequest) return;
+    const controls = controlsRef.current;
+    const currentTarget = controls
+      ? controls.target.clone()
+      : new THREE.Vector3(0, 0, 0);
+    const currentDist = Math.max(
+      1.5,
+      camera.position.distanceTo(currentTarget),
+    );
+
+    let dir = new THREE.Vector3(1, 0.833, 1).normalize();
+
+    if (cameraRequest.to2D === true) {
+      dir = new THREE.Vector3(0, 0, 1);
+    } else if (cameraRequest.to2D === false) {
+      dir = new THREE.Vector3(1, 0.833, 1).normalize();
+    } else if (cameraRequest.preset === 'front') {
+      dir = new THREE.Vector3(0, 0, 1);
+    } else if (cameraRequest.preset === 'top') {
+      dir = new THREE.Vector3(0, 1, 0.001).normalize();
+    } else if (cameraRequest.preset === 'right') {
+      dir = new THREE.Vector3(1, 0, 0);
+    } else if (cameraRequest.preset === 'iso') {
+      dir = new THREE.Vector3(1, 0.833, 1).normalize();
+    }
+
+    desiredTargetRef.current.copy(currentTarget);
+    desiredPosRef.current.copy(currentTarget).addScaledVector(dir, currentDist);
+    animatingRef.current = true;
+  }, [cameraRequest, camera]);
+
+  useFrame((_, delta) => {
+    if (!animatingRef.current) return;
+    const controls = controlsRef.current;
+    const alpha = 1 - Math.exp(-10 * Math.min(delta, 0.1));
+
+    camera.position.lerp(desiredPosRef.current, alpha);
+    if (controls) {
+      controls.target.lerp(desiredTargetRef.current, alpha);
+      controls.update();
+    }
+
+    if (camera.position.distanceTo(desiredPosRef.current) < 0.02) {
+      camera.position.copy(desiredPosRef.current);
+      if (controls) {
+        controls.target.copy(desiredTargetRef.current);
+        controls.update();
+      }
+      animatingRef.current = false;
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enableDamping
+      dampingFactor={0.08}
+      maxDistance={5000}
+      minDistance={0.1}
+      onStart={() => {
+        animatingRef.current = false;
+      }}
+    />
+  );
+}
+
+function SimulationClockDriver() {
+  const isPlaying = useWorkstationStore((s) => s.isPlaying);
+  const advanceGlobalTime = useWorkstationStore((s) => s.advanceGlobalTime);
+
+  useFrame((_, delta) => {
+    if (isPlaying) {
+      advanceGlobalTime(Math.min(delta, 0.05));
+    }
+  });
+
+  return null;
+}
+
+function WorldAxes() {
+  return (
+    <group>
+      <Line
+        points={[
+          [0, 0.002, 0],
+          [10, 0.002, 0],
+        ]}
+        color="#ef4444"
+        lineWidth={1.6}
+      />
+      <Line
+        points={[
+          [0, 0, 0],
+          [0, 10, 0],
+        ]}
+        color="#22c55e"
+        lineWidth={1.6}
+      />
+      <Line
+        points={[
+          [0, 0.002, 0],
+          [0, 0.002, 10],
+        ]}
+        color="#3b82f6"
+        lineWidth={1.6}
+      />
+    </group>
+  );
+}
+
+export function ViewportCanvas() {
+  const objects = useWorkstationStore((s) => s.objects);
+  const showGrid = useWorkstationStore((s) => s.showGrid);
+  const showAxes = useWorkstationStore((s) => s.showAxes);
+  const selectObject = useWorkstationStore((s) => s.selectObject);
+
+  return (
+    <div className="relative h-full w-full flex-1 bg-slate-950">
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        camera={{ position: [12, 10, 12], fov: 45, near: 0.1, far: 5000 }}
+        onPointerMissed={() => selectObject(null)}
+      >
+        <color attach="background" args={['#0f172a']} />
+        <fog attach="fog" args={['#0f172a', 150, 2500]} />
+
+        {/* Lighting */}
+        <ambientLight intensity={0.55} />
+        <hemisphereLight args={['#cbd5e1', '#1e293b', 0.45]} />
+        <directionalLight
+          position={[14, 22, 12]}
+          intensity={1.35}
+          castShadow
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
+          shadow-camera-near={0.5}
+          shadow-camera-far={100}
+          shadow-camera-left={-20}
+          shadow-camera-right={20}
+          shadow-camera-top={20}
+          shadow-camera-bottom={-20}
+        />
+
+        {/* Infinite CAD Grid & Axes */}
+        {showGrid && (
+          <Grid
+            infiniteGrid
+            position={[0, -0.002, 0]}
+            cellSize={1}
+            cellThickness={0.55}
+            cellColor="#1e293b"
+            sectionSize={5}
+            sectionThickness={1.1}
+            sectionColor="#334155"
+            fadeDistance={180}
+            fadeStrength={2.2}
+          />
+        )}
+        {showAxes && <WorldAxes />}
+
+        {/* Scene Objects wrapped in Rapier PhysicsWorld */}
+        <PhysicsWorld>
+          {objects.map((obj) => (
+            <SceneObjectNode key={obj.id} object={obj} />
+          ))}
+        </PhysicsWorld>
+
+        {/* OrbitControls & Smooth 2D/3D/Preset Camera Transitions */}
+        <CameraController />
+        <SimulationClockDriver />
+
+        {/* Fusion-style ViewCube / GizmoHelper */}
+        <GizmoHelper alignment="bottom-right" margin={[72, 72]}>
+          <GizmoViewport
+            axisColors={['#ef4444', '#22c55e', '#3b82f6']}
+            labelColor="#f8fafc"
+          />
+        </GizmoHelper>
+      </Canvas>
+    </div>
+  );
+}
