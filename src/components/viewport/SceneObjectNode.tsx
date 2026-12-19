@@ -467,18 +467,15 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
             colliders={getColliderMode(object.geometry.kind)}
             position={worldPivotPos}
             rotation={rotation}
-            mass={
-              object.physics.bodyType === 'dynamic' && object.physics.mass > 0
-                ? object.physics.mass
-                : undefined
-            }
             restitution={object.physics.restitution}
             friction={object.physics.friction}
-            linearVelocity={
-              object.physics.bodyType === 'dynamic'
-                ? object.physics.initialVelocity
-                : undefined
-            }
+            {...(object.physics.bodyType === 'dynamic' &&
+            object.physics.mass > 0
+              ? { mass: object.physics.mass }
+              : {})}
+            {...(object.physics.bodyType === 'dynamic'
+              ? { linearVelocity: object.physics.initialVelocity }
+              : {})}
           >
             <group
               scale={scale}
@@ -552,9 +549,13 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
                   : 'translate'
             }
             size={0.85}
-            translationSnap={snapEnabled ? snapTranslate : undefined}
-            rotationSnap={snapEnabled ? degToRad(snapRotateDeg) : undefined}
-            scaleSnap={snapEnabled ? snapScale : undefined}
+            {...(snapEnabled
+              ? {
+                  translationSnap: snapTranslate,
+                  rotationSnap: degToRad(snapRotateDeg),
+                  scaleSnap: snapScale,
+                }
+              : {})}
             onMouseDown={() => {
               isDraggingGizmoRef.current = true;
               beginTransaction();
@@ -577,7 +578,7 @@ export function SceneObjectNode({ object }: SceneObjectNodeProps) {
           object={pivotProxy}
           mode="translate"
           size={0.75}
-          translationSnap={snapEnabled ? snapTranslate : undefined}
+          {...(snapEnabled ? { translationSnap: snapTranslate } : {})}
           onMouseDown={() => {
             isDraggingPivotRef.current = true;
             beginTransaction();
