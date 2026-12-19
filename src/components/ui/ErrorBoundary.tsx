@@ -40,12 +40,12 @@ export class ErrorBoundary extends Component<
       }
 
       return (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-slate-950 p-6 text-center">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/20 text-rose-400 ring-1 ring-rose-500/40">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="max-w-md space-y-1">
-            <h3 className="text-sm font-semibold text-slate-100">
+            <h3 className="text-sm font-semibold text-zinc-100">
               {this.props.fallbackTitle ?? 'Component Error'}
             </h3>
             <p className="font-mono text-xs text-rose-300">{error.message}</p>

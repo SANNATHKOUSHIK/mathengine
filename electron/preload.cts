@@ -15,7 +15,8 @@ export type ElectronMenuCommand =
   | 'toggleAxes'
   | 'toggleFBD'
   | 'toggleTelemetry'
-  | 'shortcuts';
+  | 'shortcuts'
+  | 'preferences';
 
 contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,

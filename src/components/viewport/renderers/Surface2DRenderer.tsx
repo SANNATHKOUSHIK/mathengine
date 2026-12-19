@@ -121,7 +121,7 @@ export function Surface2DRenderer({
 
       {hovered && (
         <Html position={[0, 1.5, 0]} center distanceFactor={14}>
-          <div className="pointer-events-none rounded border border-slate-700 bg-slate-950/90 px-2 py-1 text-[11px] whitespace-nowrap text-slate-100 shadow-lg backdrop-blur">
+          <div className="pointer-events-none rounded border border-zinc-700 bg-zinc-950/90 px-2 py-1 text-[11px] whitespace-nowrap text-zinc-100 shadow-lg backdrop-blur">
             <div className="font-semibold text-purple-300">{object.name}</div>
             <KatexFormula equation={object.geometry.equation} className="text-[11px]" />
           </div>

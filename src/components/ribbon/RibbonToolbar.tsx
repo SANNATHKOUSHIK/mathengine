@@ -24,6 +24,7 @@ import {
   RotateCcw,
   RotateCw,
   Ruler,
+  Settings,
   Shield,
   Sparkles,
   Spline,
@@ -85,16 +86,16 @@ function RibbonButton({
       title={title ?? (shortcut ? `${label} (${shortcut})` : label)}
       className={`group flex flex-col items-center justify-center gap-1 rounded px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
         disabled
-          ? 'cursor-not-allowed text-slate-600'
+          ? 'cursor-not-allowed text-zinc-600'
           : active
             ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/50'
-            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
       }`}
     >
       <div className="flex items-center gap-1">
         {icon}
         {shortcut && (
-          <span className="rounded bg-slate-800/90 px-1 py-0.2 text-[9px] font-mono text-slate-400 group-hover:text-slate-200">
+          <span className="rounded bg-zinc-800/90 px-1 py-0.2 text-[9px] font-mono text-zinc-400 group-hover:text-zinc-200">
             {shortcut}
           </span>
         )}
@@ -105,7 +106,7 @@ function RibbonButton({
 }
 
 function RibbonDivider() {
-  return <div className="mx-1.5 h-10 w-px bg-slate-800" />;
+  return <div className="mx-1.5 h-10 w-px bg-zinc-800" />;
 }
 
 export function RibbonToolbar() {
@@ -149,8 +150,6 @@ export function RibbonToolbar() {
   const toggleShowAxes = useWorkstationStore((s) => s.toggleShowAxes);
   const showFBD = useWorkstationStore((s) => s.showFBD);
   const toggleShowFBD = useWorkstationStore((s) => s.toggleShowFBD);
-  const telemetryOpen = useWorkstationStore((s) => s.telemetryOpen);
-  const toggleTelemetryOpen = useWorkstationStore((s) => s.toggleTelemetryOpen);
   const measureMode = useWorkstationStore((s) => s.measureMode);
   const toggleMeasureMode = useWorkstationStore((s) => s.toggleMeasureMode);
   const measurements = useWorkstationStore((s) => s.measurements);
@@ -162,6 +161,7 @@ export function RibbonToolbar() {
   const setInspectorOpen = useWorkstationStore((s) => s.setInspectorOpen);
   const setRightDockMode = useWorkstationStore((s) => s.setRightDockMode);
   const setShortcutsModalOpen = useWorkstationStore((s) => s.setShortcutsModalOpen);
+  const setPreferencesOpen = useWorkstationStore((s) => s.setPreferencesOpen);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -288,7 +288,7 @@ export function RibbonToolbar() {
     { kind: 'primitive_sphere', label: 'Sphere', icon: <Circle className="h-4 w-4 text-orange-400" /> },
     { kind: 'primitive_box', label: 'Box', icon: <Box className="h-4 w-4 text-blue-400" /> },
     { kind: 'primitive_ramp', label: 'Inclined Ramp', icon: <Triangle className="h-4 w-4 text-sky-400" /> },
-    { kind: 'primitive_plane', label: 'Ground Plane', icon: <Square className="h-4 w-4 text-slate-400" /> },
+    { kind: 'primitive_plane', label: 'Ground Plane', icon: <Square className="h-4 w-4 text-zinc-400" /> },
   ];
 
   const cameraPresets: { preset: CameraPreset; label: string }[] = [
@@ -299,16 +299,16 @@ export function RibbonToolbar() {
   ];
 
   return (
-    <header className="flex shrink-0 flex-col border-b border-slate-800 bg-slate-900 select-none">
+    <header className="flex shrink-0 flex-col border-b border-zinc-800 bg-zinc-900 select-none">
       {/* Top Tab Strip */}
-      <div className="flex h-8 items-center justify-between border-b border-slate-800/80 bg-slate-950 px-3">
+      <div className="flex h-8 items-center justify-between border-b border-zinc-800/80 bg-zinc-950 px-3">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div className="flex h-5 w-5 items-center justify-center rounded bg-sky-500/20 text-sky-400 ring-1 ring-sky-500/40">
               <Axis3d className="h-3.5 w-3.5" />
             </div>
-            <span className="text-xs font-semibold tracking-wide text-slate-100">
-              STEM CAD <span className="font-normal text-slate-400">Workstation</span>
+            <span className="text-xs font-semibold tracking-wide text-zinc-100">
+              STEM CAD <span className="font-normal text-zinc-400">Workstation</span>
             </span>
           </div>
 
@@ -322,8 +322,8 @@ export function RibbonToolbar() {
                   onClick={() => setActiveTab(tab)}
                   className={`rounded-t px-3 py-1 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-slate-900 text-sky-400 border-t-2 border-sky-400'
-                      : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
+                      ? 'bg-zinc-900 text-sky-400 border-t-2 border-sky-400'
+                      : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200'
                   }`}
                 >
                   {tab}
@@ -352,9 +352,18 @@ export function RibbonToolbar() {
           )}
           <button
             type="button"
+            onClick={() => setPreferencesOpen(true)}
+            title="Preferences (Ctrl+,)"
+            className="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span>Preferences</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShortcutsModalOpen(true)}
             title="Keyboard Shortcuts (?)"
-            className="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+            className="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
           >
             <HelpCircle className="h-3.5 w-3.5" />
             <span>?</span>
@@ -365,8 +374,8 @@ export function RibbonToolbar() {
             title="Toggle Right Dock"
             className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition-colors ${
               inspectorOpen
-                ? 'bg-slate-800 text-slate-200'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                ? 'bg-zinc-800 text-zinc-200'
+                : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
             }`}
           >
             <PanelRight className="h-3.5 w-3.5" />
@@ -451,7 +460,7 @@ export function RibbonToolbar() {
             />
             {measurements.length > 0 && (
               <RibbonButton
-                icon={<Trash2 className="h-4 w-4 text-slate-400" />}
+                icon={<Trash2 className="h-4 w-4 text-zinc-400" />}
                 label={`Clear (${measurements.length})`}
                 onClick={clearMeasurements}
                 title="Clear all 3D measurements"
@@ -490,7 +499,7 @@ export function RibbonToolbar() {
 
         {activeTab === 'Math' && (
           <>
-            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Insert
             </div>
             {mathPrimitives.map((item) => (
@@ -504,7 +513,7 @@ export function RibbonToolbar() {
 
             <RibbonDivider />
 
-            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Presets
             </div>
             <div className="flex items-center gap-1.5">
@@ -513,7 +522,7 @@ export function RibbonToolbar() {
                   key={preset.kind}
                   type="button"
                   onClick={() => addMathObject(preset.kind)}
-                  className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500/60 hover:bg-slate-800 hover:text-sky-300"
+                  className="flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/80 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-sky-500/60 hover:bg-zinc-800 hover:text-sky-300"
                 >
                   <Plus className="h-3 w-3 text-sky-400" />
                   {preset.label}
@@ -525,7 +534,7 @@ export function RibbonToolbar() {
 
         {activeTab === 'Physics' && (
           <>
-            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Bodies
             </div>
             {physicsPrimitives.map((item) => (
@@ -589,8 +598,8 @@ export function RibbonToolbar() {
             <RibbonDivider />
 
             <div className="flex items-center gap-1.5">
-              <Activity className="h-4 w-4 text-slate-400" />
-              <span className="text-xs text-slate-400">Time Scale:</span>
+              <Activity className="h-4 w-4 text-zinc-400" />
+              <span className="text-xs text-zinc-400">Time Scale:</span>
               {TIME_SCALES.map((scale) => (
                 <button
                   key={scale}
@@ -599,22 +608,13 @@ export function RibbonToolbar() {
                   className={`rounded px-2 py-1 text-xs font-mono transition-colors ${
                     timeScale === scale
                       ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/50'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
                 >
                   {scale}x
                 </button>
               ))}
             </div>
-
-            <RibbonDivider />
-
-            <RibbonButton
-              icon={<Activity className={`h-4 w-4 ${telemetryOpen ? 'text-emerald-400' : ''}`} />}
-              label={telemetryOpen ? 'Telemetry: On' : 'Telemetry: Off'}
-              active={telemetryOpen}
-              onClick={toggleTelemetryOpen}
-            />
 
             <RibbonDivider />
 
@@ -630,7 +630,7 @@ export function RibbonToolbar() {
               active={isRecording}
               onClick={handleToggleRecording}
             />
-            <label className="flex cursor-pointer items-center gap-1.5 rounded border border-slate-800 bg-slate-950/60 px-2 py-1 text-[11px] text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1.5 rounded border border-zinc-800 bg-zinc-950/60 px-2 py-1 text-[11px] text-zinc-300">
               <input
                 type="checkbox"
                 checked={autoPlayOnRecord}
@@ -654,7 +654,7 @@ export function RibbonToolbar() {
 
             <RibbonDivider />
 
-            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Camera
             </div>
             <div className="flex items-center gap-1">
@@ -663,7 +663,7 @@ export function RibbonToolbar() {
                   key={item.preset}
                   type="button"
                   onClick={() => requestCameraPreset(item.preset)}
-                  className="rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500/60 hover:bg-slate-800 hover:text-sky-300"
+                  className="rounded border border-zinc-700 bg-zinc-800/80 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-sky-500/60 hover:bg-zinc-800 hover:text-sky-300"
                 >
                   {item.label}
                 </button>
@@ -699,7 +699,7 @@ export function RibbonToolbar() {
             />
             {measurements.length > 0 && (
               <RibbonButton
-                icon={<Trash2 className="h-4 w-4 text-slate-400" />}
+                icon={<Trash2 className="h-4 w-4 text-zinc-400" />}
                 label={`Clear (${measurements.length})`}
                 onClick={clearMeasurements}
               />
@@ -733,7 +733,7 @@ export function RibbonToolbar() {
         )}
 
         {activeTab === 'AI Tutor' && (
-          <div className="flex items-center gap-3 px-1 text-xs text-slate-300">
+          <div className="flex items-center gap-3 px-1 text-xs text-zinc-300">
             <button
               type="button"
               onClick={() => setRightDockMode('aiTutor')}
@@ -742,7 +742,7 @@ export function RibbonToolbar() {
               <Sparkles className="h-3.5 w-3.5" />
               Open AI Tutor Drawer
             </button>
-            <span className="text-slate-400">
+            <span className="text-zinc-400">
               Convert JEE / textbook physics &amp; calculus problems into live 3D SceneObject folders or try the offline Demo Presets in the Right Dock.
             </span>
           </div>

@@ -85,6 +85,12 @@ function buildApplicationMenu(): Menu {
         { role: 'copy' },
         { role: 'paste' },
         { role: 'selectAll' },
+        { type: 'separator' },
+        {
+          label: 'Preferences...',
+          accelerator: 'CmdOrCtrl+,',
+          click: () => sendMenuCommand('preferences'),
+        },
       ],
     },
     {

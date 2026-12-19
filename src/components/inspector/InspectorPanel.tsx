@@ -121,14 +121,14 @@ function Vec3Row({ label, value, step = 0.1, unit, onChange }: Vec3RowProps) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-slate-400">{label}</span>
-        {unit && <span className="text-[10px] text-slate-500">{unit}</span>}
+        <span className="text-[11px] font-medium text-zinc-400">{label}</span>
+        {unit && <span className="text-[10px] text-zinc-500">{unit}</span>}
       </div>
       <div className="grid grid-cols-3 gap-1">
         {[0, 1, 2].map((idx) => (
           <label
             key={AXIS_LABELS[idx]}
-            className="flex items-center rounded border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 focus-within:border-sky-500"
+            className="flex items-center rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-0.5 focus-within:border-sky-500"
           >
             <span className={`mr-1 text-[10px] font-bold ${AXIS_COLORS[idx]}`}>
               {AXIS_LABELS[idx]}
@@ -145,7 +145,7 @@ function Vec3Row({ label, value, step = 0.1, unit, onChange }: Vec3RowProps) {
                 next[idx] = num;
                 onChange(next);
               }}
-              className="w-full min-w-0 bg-transparent font-mono text-[11px] text-slate-100 outline-none"
+              className="w-full min-w-0 bg-transparent font-mono text-[11px] text-zinc-100 outline-none"
             />
           </label>
         ))}
@@ -172,13 +172,13 @@ function SectionCard({
       ref={sectionRef}
       className={`rounded border p-2.5 transition-colors ${
         highlighted
-          ? 'border-sky-500/50 bg-slate-800/40'
-          : 'border-slate-800 bg-slate-900/60'
+          ? 'border-sky-500/50 bg-zinc-800/40'
+          : 'border-zinc-800 bg-zinc-900/60'
       }`}
     >
-      <div className="mb-2 flex items-center gap-1.5 border-b border-slate-800/80 pb-1.5">
+      <div className="mb-2 flex items-center gap-1.5 border-b border-zinc-800/80 pb-1.5">
         {icon}
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
           {title}
         </h3>
       </div>
@@ -240,7 +240,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
 
   if (!inspectorOpen) {
     return (
-      <aside className="flex w-7 shrink-0 flex-col items-center gap-2 border-l border-slate-800 bg-slate-900 py-2">
+      <aside className="flex w-7 shrink-0 flex-col items-center gap-2 border-l border-zinc-800 bg-zinc-900 py-2">
         <button
           type="button"
           onClick={() => {
@@ -248,7 +248,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             setInspectorOpen(true);
           }}
           title="Expand Inspector"
-          className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
         >
           <Sliders className="h-4 w-4" />
         </button>
@@ -259,7 +259,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             setInspectorOpen(true);
           }}
           title="Open AI Tutor"
-          className="rounded p-1 text-indigo-400 hover:bg-slate-800 hover:text-indigo-200"
+          className="rounded p-1 text-indigo-400 hover:bg-zinc-800 hover:text-indigo-200"
         >
           <Sparkles className="h-4 w-4" />
         </button>
@@ -271,7 +271,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
     return (
       <aside
         style={{ width }}
-        className="flex shrink-0 flex-col border-l border-slate-800 bg-slate-900/95"
+        className="flex shrink-0 flex-col border-l border-zinc-800 bg-zinc-900/95"
       >
         <AITutorPanel />
       </aside>
@@ -310,7 +310,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
       <div className="grid grid-cols-3 gap-1.5">
         {fields.map((f) => (
           <label key={f.key} className="space-y-0.5">
-            <span className="block text-[10px] text-slate-400">{f.label}</span>
+            <span className="block text-[10px] text-zinc-400">{f.label}</span>
             <input
               type="number"
               min={0.05}
@@ -322,7 +322,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                   dimensions: { [f.key]: v },
                 });
               }}
-              className="w-full rounded border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+              className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 outline-none focus:border-sky-500"
             />
           </label>
         ))}
@@ -333,13 +333,13 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
   return (
     <aside
       style={{ width }}
-      className="flex shrink-0 flex-col border-l border-slate-800 bg-slate-900/95"
+      className="flex shrink-0 flex-col border-l border-zinc-800 bg-zinc-900/95"
     >
       {/* Header */}
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/60 px-3">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-zinc-800 bg-zinc-950/60 px-3">
         <div className="flex items-center gap-1.5">
           <Sliders className="h-3.5 w-3.5 text-sky-400" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
             Inspector
           </span>
         </div>
@@ -357,7 +357,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             type="button"
             onClick={() => setInspectorOpen(false)}
             title="Collapse Inspector"
-            className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded p-0.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -365,18 +365,18 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
       </div>
 
       {!selectedObject ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-slate-500">
+        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-zinc-500">
           Select an object in the 3D Viewport or Browser tree to inspect and edit its components.
         </div>
       ) : (
         <div className="flex-1 space-y-2.5 overflow-y-auto p-2.5">
           {/* Object Summary Banner */}
-          <div className="flex items-center justify-between rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5">
+          <div className="flex items-center justify-between rounded border border-zinc-800 bg-zinc-950/70 px-2.5 py-1.5">
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-slate-100">
+              <div className="truncate text-xs font-semibold text-zinc-100">
                 {selectedObject.name}
               </div>
-              <div className="font-mono text-[10px] text-slate-500">
+              <div className="font-mono text-[10px] text-zinc-500">
                 {selectedObject.geometry.kind}
               </div>
             </div>
@@ -452,7 +452,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                   key={preset}
                   type="button"
                   onClick={() => setObjectPivotPreset(selectedObject.id, preset)}
-                  className="rounded border border-slate-700 bg-slate-800/90 py-1 text-[10px] font-medium capitalize text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+                  className="rounded border border-zinc-700 bg-zinc-800/90 py-1 text-[10px] font-medium capitalize text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
                   title={`Snap pivot to ${preset} while keeping mesh stationary`}
                 >
                   {preset}
@@ -478,7 +478,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                       equation: sanitizeForMathJS(e.target.value),
                     })
                   }
-                  className="w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-1 font-mono text-xs text-sky-300 outline-none focus:border-sky-500"
+                  className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-2 py-1 font-mono text-xs text-sky-300 outline-none focus:border-sky-500"
                 />
               )}
             >
@@ -494,7 +494,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
 
             {/* Rendered KaTeX Preview */}
             {selectedObject.geometry.equation && (
-              <div className="rounded border border-slate-800/80 bg-slate-950/60 px-2 py-1.5 text-xs text-slate-200">
+              <div className="rounded border border-zinc-800/80 bg-zinc-950/60 px-2 py-1.5 text-xs text-zinc-200">
                 <KatexFormula equation={selectedObject.geometry.equation} />
               </div>
             )}
@@ -531,9 +531,9 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
 
             {/* Bounds & Restricted-Domain Analysis */}
             {analysis && (
-              <div className="space-y-1 rounded border border-slate-800/80 bg-slate-950/50 px-2 py-1.5 text-[10px] text-slate-400">
+              <div className="space-y-1 rounded border border-zinc-800/80 bg-zinc-950/50 px-2 py-1.5 text-[10px] text-zinc-400">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-300">Domain / Bounds:</span>
+                  <span className="font-medium text-zinc-300">Domain / Bounds:</span>
                   <span className="font-mono text-sky-300">{analysis.boundsLabel}</span>
                 </div>
                 {analysis.domainHints.map((hint) => (
@@ -586,7 +586,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             {renderDimensions(selectedObject)}
 
             <div className="flex items-center justify-between pt-0.5">
-              <label className="flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
+              <label className="flex cursor-pointer items-center gap-2 text-[11px] text-zinc-300">
                 <input
                   type="color"
                   value={selectedObject.geometry.color}
@@ -595,12 +595,12 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                       color: e.target.value,
                     })
                   }
-                  className="h-5 w-7 cursor-pointer rounded border border-slate-700 bg-slate-950"
+                  className="h-5 w-7 cursor-pointer rounded border border-zinc-700 bg-zinc-950"
                 />
                 <span>Color</span>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300">
+              <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-zinc-300">
                 <input
                   type="checkbox"
                   checked={Boolean(selectedObject.geometry.wireframe)}
@@ -624,7 +624,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             sectionRef={physicsRef}
           >
             <div className="flex items-center justify-between">
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-200">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-200">
                 <input
                   type="checkbox"
                   checked={selectedObject.physics.enabled}
@@ -645,7 +645,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                     bodyType: e.target.value as PhysicsComponent['bodyType'],
                   })
                 }
-                className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-slate-200 outline-none focus:border-sky-500"
+                className="rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-200 outline-none focus:border-sky-500"
               >
                 <option value="dynamic">Dynamic</option>
                 <option value="fixed">Fixed</option>
@@ -655,7 +655,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
 
             <div className="grid grid-cols-3 gap-1.5">
               <label className="space-y-0.5">
-                <span className="block text-[10px] text-slate-400">Mass (kg)</span>
+                <span className="block text-[10px] text-zinc-400">Mass (kg)</span>
                 <input
                   type="number"
                   min={0}
@@ -666,12 +666,12 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                       mass: Math.max(0, parseFloat(e.target.value) || 0),
                     })
                   }
-                  className="w-full rounded border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+                  className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 outline-none focus:border-sky-500"
                 />
               </label>
 
               <label className="space-y-0.5">
-                <span className="block text-[10px] text-slate-400">Restitution</span>
+                <span className="block text-[10px] text-zinc-400">Restitution</span>
                 <input
                   type="number"
                   min={0}
@@ -686,12 +686,12 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                       ),
                     })
                   }
-                  className="w-full rounded border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+                  className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 outline-none focus:border-sky-500"
                 />
               </label>
 
               <label className="space-y-0.5">
-                <span className="block text-[10px] text-slate-400">Friction</span>
+                <span className="block text-[10px] text-zinc-400">Friction</span>
                 <input
                   type="number"
                   min={0}
@@ -703,7 +703,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                       friction: Math.max(0, parseFloat(e.target.value) || 0),
                     })
                   }
-                  className="w-full rounded border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+                  className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 outline-none focus:border-sky-500"
                 />
               </label>
             </div>
@@ -720,7 +720,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             {/* Forces List */}
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-zinc-400">
                   <Zap className="h-3 w-3 text-amber-400" />
                   Force Vectors ({selectedObject.physics.forces.length})
                 </span>
@@ -737,7 +737,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
               {selectedObject.physics.forces.map((force) => (
                 <div
                   key={force.id}
-                  className="space-y-1 rounded border border-slate-800 bg-slate-950/70 p-1.5"
+                  className="space-y-1 rounded border border-zinc-800 bg-zinc-950/70 p-1.5"
                 >
                   <div className="flex items-center gap-1.5">
                     <input
@@ -748,7 +748,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                           color: e.target.value,
                         })
                       }
-                      className="h-4 w-5 cursor-pointer rounded border border-slate-700 bg-transparent"
+                      className="h-4 w-5 cursor-pointer rounded border border-zinc-700 bg-transparent"
                     />
                     <input
                       type="text"
@@ -758,14 +758,14 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                           name: e.target.value,
                         })
                       }
-                      className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[11px] text-slate-200 outline-none focus:border-sky-500"
+                      className="min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[11px] text-zinc-200 outline-none focus:border-sky-500"
                     />
                     <button
                       type="button"
                       onClick={() =>
                         removeForceFromObject(selectedObject.id, force.id)
                       }
-                      className="rounded p-0.5 text-slate-500 hover:bg-rose-500/20 hover:text-rose-400"
+                      className="rounded p-0.5 text-zinc-500 hover:bg-rose-500/20 hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -786,7 +786,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                             vector: next,
                           });
                         }}
-                        className="w-full rounded border border-slate-800 bg-slate-900 px-1 py-0.5 font-mono text-[10px] text-slate-200 outline-none focus:border-sky-500"
+                        className="w-full rounded border border-zinc-800 bg-zinc-900 px-1 py-0.5 font-mono text-[10px] text-zinc-200 outline-none focus:border-sky-500"
                       />
                     ))}
                   </div>
@@ -803,7 +803,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             sectionRef={derivedRef}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-zinc-400">
                 Analytical &amp; Telemetry Expressions
               </span>
               <button
@@ -817,7 +817,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
             </div>
 
             {selectedObject.derived.length === 0 ? (
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-zinc-500">
                 No derived functions attached yet.
               </div>
             ) : (
@@ -827,7 +827,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                   return (
                     <div
                       key={der.id}
-                      className="space-y-1 rounded border border-slate-800 bg-slate-950/70 p-1.5"
+                      className="space-y-1 rounded border border-zinc-800 bg-zinc-950/70 p-1.5"
                     >
                       <div className="flex items-center gap-1">
                         <input
@@ -838,7 +838,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                               label: e.target.value,
                             })
                           }
-                          className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[11px] text-slate-200 outline-none focus:border-sky-500"
+                          className="min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[11px] text-zinc-200 outline-none focus:border-sky-500"
                         />
                         <button
                           type="button"
@@ -847,12 +847,12 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                               visible: !der.visible,
                             })
                           }
-                          className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="rounded p-0.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
                         >
                           {der.visible ? (
                             <Eye className="h-3 w-3" />
                           ) : (
-                            <EyeOff className="h-3 w-3 text-slate-600" />
+                            <EyeOff className="h-3 w-3 text-zinc-600" />
                           )}
                         </button>
                         <button
@@ -860,7 +860,7 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                           onClick={() =>
                             removeDerivedFromObject(selectedObject.id, der.id)
                           }
-                          className="rounded p-0.5 text-slate-500 hover:bg-rose-500/20 hover:text-rose-400"
+                          className="rounded p-0.5 text-zinc-500 hover:bg-rose-500/20 hover:text-rose-400"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -873,10 +873,10 @@ export function InspectorPanel({ width = 290 }: { width?: number }) {
                             equation: e.target.value,
                           })
                         }
-                        className="w-full rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300 outline-none focus:border-sky-500"
+                        className="w-full rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300 outline-none focus:border-sky-500"
                       />
                       {der.equation && (
-                        <div className="rounded bg-slate-900/60 px-1.5 py-0.5 text-[11px] text-slate-300">
+                        <div className="rounded bg-zinc-900/60 px-1.5 py-0.5 text-[11px] text-zinc-300">
                           <KatexFormula equation={der.equation} />
                         </div>
                       )}

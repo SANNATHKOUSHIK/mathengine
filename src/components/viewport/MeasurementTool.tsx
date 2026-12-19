@@ -115,7 +115,7 @@ function LiveMeasurementLine({
       <primitive object={lineObj} />
       <group ref={midpointRef} position={initMid}>
         <Html center distanceFactor={14}>
-          <div className="pointer-events-none flex flex-col items-center rounded border border-cyan-500/50 bg-slate-950/90 px-2 py-0.5 text-center whitespace-nowrap shadow-lg backdrop-blur">
+          <div className="pointer-events-none flex flex-col items-center rounded border border-cyan-500/50 bg-zinc-950/90 px-2 py-0.5 text-center whitespace-nowrap shadow-lg backdrop-blur">
             <span
               ref={distSpanRef}
               className="font-mono text-[11px] font-semibold text-cyan-300"
@@ -124,7 +124,7 @@ function LiveMeasurementLine({
             </span>
             <span
               ref={deltaSpanRef}
-              className="font-mono text-[9px] text-slate-400"
+              className="font-mono text-[9px] text-zinc-400"
             >
               Δ(0.00, 0.00, 0.00)
             </span>

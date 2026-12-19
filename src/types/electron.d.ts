@@ -13,7 +13,8 @@ export type ElectronMenuCommand =
   | 'toggleAxes'
   | 'toggleFBD'
   | 'toggleTelemetry'
-  | 'shortcuts';
+  | 'shortcuts'
+  | 'preferences';
 
 export interface ElectronFileFilter {
   name: string;

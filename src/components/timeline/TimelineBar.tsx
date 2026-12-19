@@ -1,4 +1,4 @@
-import { Activity, CheckCircle2, Clock, Pause, Play, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Clock, Pause, Play, RotateCcw } from 'lucide-react';
 import { useWorkstationStore } from '../../store/useWorkstationStore';
 import { formatNumeric } from '../../utils/mathEval';
 
@@ -19,8 +19,6 @@ export function TimelineBar() {
   const setGlobalTime = useWorkstationStore((s) => s.setGlobalTime);
   const timeScale = useWorkstationStore((s) => s.timeScale);
   const setTimeScale = useWorkstationStore((s) => s.setTimeScale);
-  const telemetryOpen = useWorkstationStore((s) => s.telemetryOpen);
-  const toggleTelemetryOpen = useWorkstationStore((s) => s.toggleTelemetryOpen);
 
   const transformMode = useWorkstationStore((s) => s.transformMode);
   const snapEnabled = useWorkstationStore((s) => s.snapEnabled);
@@ -32,9 +30,9 @@ export function TimelineBar() {
   const lastSavedAt = useWorkstationStore((s) => s.lastSavedAt);
 
   return (
-    <footer className="flex shrink-0 flex-col border-t border-slate-800 bg-slate-900 select-none">
+    <footer className="flex shrink-0 flex-col border-t border-zinc-800 bg-zinc-900 select-none">
       {/* Timeline Scrubber */}
-      <div className="flex h-9 items-center gap-3 border-b border-slate-800/80 px-3">
+      <div className="flex h-9 items-center gap-3 border-b border-zinc-800/80 px-3">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -57,13 +55,13 @@ export function TimelineBar() {
             type="button"
             onClick={resetSimulation}
             title="Reset t = 0"
-            className="flex h-6 w-6 items-center justify-center rounded bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+            className="flex h-6 w-6 items-center justify-center rounded bg-zinc-800 text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 font-mono text-xs text-slate-300">
+        <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-300">
           <Clock className="h-3.5 w-3.5 text-sky-400" />
           <span className="w-16 text-right text-sky-300">
             t = {formatNumeric(globalTime, 2)}s
@@ -81,7 +79,7 @@ export function TimelineBar() {
           className="h-1.5 flex-1 cursor-pointer accent-sky-400"
         />
 
-        <span className="font-mono text-[11px] text-slate-500">
+        <span className="font-mono text-[11px] text-zinc-500">
           {maxTime.toFixed(0)}s
         </span>
 
@@ -94,31 +92,17 @@ export function TimelineBar() {
               className={`rounded px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
                 timeScale === scale
                   ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
               }`}
             >
               {scale}x
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={toggleTelemetryOpen}
-          title="Toggle Telemetry Graph Drawer"
-          className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
-            telemetryOpen
-              ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-          }`}
-        >
-          <Activity className="h-3.5 w-3.5" />
-          <span>Telemetry</span>
-        </button>
       </div>
 
       {/* Thin Status Bar */}
-      <div className="flex h-6 items-center justify-between bg-slate-950 px-3 text-[11px] text-slate-400">
+      <div className="flex h-6 items-center justify-between bg-zinc-950 px-3 text-[11px] text-zinc-400">
         <div className="flex items-center gap-4">
           <span>
             Tool:{' '}
@@ -129,19 +113,19 @@ export function TimelineBar() {
           <span>
             Snap:{' '}
             <strong
-              className={snapEnabled ? 'text-amber-300' : 'text-slate-500'}
+              className={snapEnabled ? 'text-amber-300' : 'text-zinc-500'}
             >
               {snapEnabled ? 'ON' : 'OFF'}
             </strong>
           </span>
           <span>
             Selected:{' '}
-            <strong className="font-medium text-slate-200">
+            <strong className="font-medium text-zinc-200">
               {selectedObject ? selectedObject.name : 'None'}
             </strong>
           </span>
-          <span className="text-slate-500">
-            Objects: <strong className="text-slate-300">{objects.length}</strong>
+          <span className="text-zinc-500">
+            Objects: <strong className="text-zinc-300">{objects.length}</strong>
           </span>
         </div>
 
@@ -158,7 +142,7 @@ export function TimelineBar() {
                   ? 'text-emerald-400'
                   : saveStatus === 'saving'
                     ? 'text-amber-400'
-                    : 'text-slate-500'
+                    : 'text-zinc-500'
               }`}
             />
             <span>

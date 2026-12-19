@@ -143,9 +143,9 @@ export function ParticleRenderer({
 
       {hovered && (
         <Html position={currentPos} center distanceFactor={14}>
-          <div className="pointer-events-none rounded border border-slate-700 bg-slate-950/90 px-2 py-1 text-[11px] whitespace-nowrap text-slate-100 shadow-lg backdrop-blur">
+          <div className="pointer-events-none rounded border border-zinc-700 bg-zinc-950/90 px-2 py-1 text-[11px] whitespace-nowrap text-zinc-100 shadow-lg backdrop-blur">
             <div className="font-semibold text-amber-300">{object.name}</div>
-            <div className="font-mono text-[10px] text-slate-300">
+            <div className="font-mono text-[10px] text-zinc-300">
               t={formatNumeric(globalTime, 2)}s → ({formatNumeric(currentPos[0], 2)},{' '}
               {formatNumeric(currentPos[1], 2)}, {formatNumeric(currentPos[2], 2)})
             </div>

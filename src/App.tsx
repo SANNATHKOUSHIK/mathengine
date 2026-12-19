@@ -7,6 +7,7 @@ import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { TelemetryGraph } from './components/telemetry/TelemetryGraph';
 import { TimelineBar } from './components/timeline/TimelineBar';
 import { ShortcutsModal } from './components/ui/ShortcutsModal';
+import { PreferencesModal } from './components/ui/PreferencesModal';
 import { useWorkstationStore } from './store/useWorkstationStore';
 import {
   openStemCadDocumentNative,
@@ -36,9 +37,15 @@ export function App() {
   const showAxes = useWorkstationStore((s) => s.showAxes);
   const is2DMode = useWorkstationStore((s) => s.is2DMode);
   const inspectorOpen = useWorkstationStore((s) => s.inspectorOpen);
+  const theme = useWorkstationStore((s) => s.preferences.theme);
 
   const getDocumentSnapshot = useWorkstationStore((s) => s.getDocumentSnapshot);
   const setSaveStatus = useWorkstationStore((s) => s.setSaveStatus);
+
+  // Sync active theme attribute to root HTML element
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   // Responsive dock sizing
   const [leftDockWidth, setLeftDockWidth] = useState(300);
@@ -116,6 +123,10 @@ export function App() {
       const state = useWorkstationStore.getState();
 
       if (e.key === 'Escape') {
+        if (state.preferencesOpen) {
+          state.setPreferencesOpen(false);
+          return;
+        }
         if (state.shortcutsModalOpen) {
           state.setShortcutsModalOpen(false);
           return;
@@ -124,6 +135,12 @@ export function App() {
           state.setMeasureMode(false);
           return;
         }
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+        e.preventDefault();
+        state.setPreferencesOpen(!state.preferencesOpen);
+        return;
       }
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -255,6 +272,9 @@ export function App() {
         case 'shortcuts':
           state.setShortcutsModalOpen(true);
           break;
+        case 'preferences':
+          state.setPreferencesOpen(true);
+          break;
       }
     });
 
@@ -262,20 +282,20 @@ export function App() {
   }, []);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--cad-bg)] text-zinc-100">
       <RibbonToolbar />
 
       <main className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Dock (Resizable, 2 Stacked Panels) */}
         <aside
           style={{ width: leftDockWidth }}
-          className="flex shrink-0 flex-col border-r border-slate-800 bg-slate-900"
+          className="flex shrink-0 flex-col border-r border-zinc-800 bg-[var(--cad-panel)]"
         >
           <SceneBrowser />
           <div
             onPointerDown={(e) => startDrag('param', e.clientY, paramHeight)}
             title="Drag to resize Parameter Table"
-            className="h-1 shrink-0 cursor-row-resize bg-slate-800/80 transition-colors hover:bg-sky-500/60"
+            className="h-1 shrink-0 cursor-row-resize bg-zinc-800/80 transition-colors hover:bg-sky-500/60"
           />
           <ParameterManager height={paramHeight} />
         </aside>
@@ -284,7 +304,7 @@ export function App() {
         <div
           onPointerDown={(e) => startDrag('left', e.clientX, leftDockWidth)}
           title="Drag to resize Left Dock"
-          className="w-1 shrink-0 cursor-col-resize bg-slate-900 transition-colors hover:bg-sky-500/60"
+          className="w-1 shrink-0 cursor-col-resize bg-[var(--cad-bg)] transition-colors hover:bg-sky-500/60"
         />
 
         {/* Center 3D Viewport */}
@@ -295,7 +315,7 @@ export function App() {
           <div
             onPointerDown={(e) => startDrag('right', e.clientX, rightDockWidth)}
             title="Drag to resize Right Dock"
-            className="w-1 shrink-0 cursor-col-resize bg-slate-900 transition-colors hover:bg-sky-500/60"
+            className="w-1 shrink-0 cursor-col-resize bg-[var(--cad-bg)] transition-colors hover:bg-sky-500/60"
           />
         )}
 
@@ -306,6 +326,7 @@ export function App() {
       <TelemetryGraph />
       <TimelineBar />
       <ShortcutsModal />
+      <PreferencesModal />
     </div>
   );
 }

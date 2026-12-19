@@ -29,7 +29,7 @@ export function KatexFormula({
 
   if (!html) {
     return (
-      <span className={`font-mono text-slate-400 ${className}`}>
+      <span className={`font-mono text-zinc-400 ${className}`}>
         {equation || '—'}
       </span>
     );

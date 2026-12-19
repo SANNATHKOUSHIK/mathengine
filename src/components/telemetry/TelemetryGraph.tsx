@@ -104,16 +104,16 @@ export function TelemetryGraph() {
   if (!telemetryOpen) return null;
 
   return (
-    <section className="flex h-40 shrink-0 flex-col border-t border-slate-800 bg-slate-900/95">
+    <section className="flex h-40 shrink-0 flex-col border-t border-zinc-800 bg-zinc-900/95">
       {/* Header Bar */}
-      <div className="flex h-7 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/70 px-3">
+      <div className="flex h-7 shrink-0 items-center justify-between border-b border-zinc-800 bg-zinc-950/70 px-3">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
             <Activity className="h-3.5 w-3.5 text-emerald-400" />
             <span>Live Telemetry</span>
           </div>
           {selectedObject && (
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-zinc-400">
               {selectedObject.name}
               {!selectedObject.physics.enabled && ' (enable Rigid Body to sample)'}
             </span>
@@ -137,8 +137,8 @@ export function TelemetryGraph() {
                 }
                 className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono transition-opacity ${
                   active
-                    ? 'bg-slate-800/90 text-slate-200 ring-1 ring-slate-700'
-                    : 'bg-slate-900 text-slate-500 opacity-50'
+                    ? 'bg-zinc-800/90 text-zinc-200 ring-1 ring-zinc-700'
+                    : 'bg-zinc-900 text-zinc-500 opacity-50'
                 }`}
               >
                 <span
@@ -160,7 +160,7 @@ export function TelemetryGraph() {
             type="button"
             onClick={clearSamples}
             title="Clear telemetry samples"
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
           >
             <Trash2 className="h-3 w-3" />
           </button>
@@ -169,7 +169,7 @@ export function TelemetryGraph() {
             type="button"
             onClick={toggleTelemetryOpen}
             title="Collapse Telemetry Drawer"
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
           >
             <ChevronDown className="h-3.5 w-3.5" />
           </button>
@@ -177,9 +177,9 @@ export function TelemetryGraph() {
       </div>
 
       {/* Oscilloscope Plot Canvas */}
-      <div className="relative flex flex-1 items-center justify-center bg-slate-950/90 px-3 py-1">
+      <div className="relative flex flex-1 items-center justify-center bg-zinc-950/90 px-3 py-1">
         {!chartData ? (
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-zinc-500">
             {selectedObject?.physics.enabled
               ? 'Press Play [Space] to record live rigid-body kinematics and energy telemetry.'
               : 'Select a rigid-body object and press Play [Space] to stream live telemetry.'}
@@ -226,13 +226,13 @@ export function TelemetryGraph() {
                 />
               ))}
             </svg>
-            <div className="pointer-events-none absolute top-0.5 left-1 font-mono text-[9px] text-slate-500">
+            <div className="pointer-events-none absolute top-0.5 left-1 font-mono text-[9px] text-zinc-500">
               max {formatNumeric(chartData.vMax, 1)}
             </div>
-            <div className="pointer-events-none absolute bottom-0.5 left-1 font-mono text-[9px] text-slate-500">
+            <div className="pointer-events-none absolute bottom-0.5 left-1 font-mono text-[9px] text-zinc-500">
               min {formatNumeric(chartData.vMin, 1)}
             </div>
-            <div className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[9px] text-slate-500">
+            <div className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[9px] text-zinc-500">
               t: {formatNumeric(chartData.tMin, 1)}s – {formatNumeric(chartData.tMax, 1)}s
             </div>
           </div>

@@ -112,6 +112,70 @@ export interface MeasurementItem {
   b: MeasurementPoint;
 }
 
+export type ThemePreset = 'charcoal' | 'obsidian' | 'slate';
+
+export interface WorkstationPreferences {
+  theme: ThemePreset;
+  cameraFov: number;
+  highDpiViewport: boolean;
+  defaultShowGrid: boolean;
+  defaultShowAxes: boolean;
+  defaultShowFBD: boolean;
+  snapTranslate: number;
+  snapRotateDeg: number;
+  snapScale: number;
+  maxTime: number;
+  autoPlayOnRecord: boolean;
+  showTelemetryDrawer: boolean;
+  aiEndpointOverride: string;
+}
+
+const PREFERENCES_STORAGE_KEY = 'stemcad_preferences_v1';
+
+export const DEFAULT_PREFERENCES: WorkstationPreferences = {
+  theme: 'charcoal',
+  cameraFov: 45,
+  highDpiViewport: true,
+  defaultShowGrid: true,
+  defaultShowAxes: true,
+  defaultShowFBD: true,
+  snapTranslate: 0.25,
+  snapRotateDeg: 15,
+  snapScale: 0.1,
+  maxTime: 20,
+  autoPlayOnRecord: true,
+  showTelemetryDrawer: false,
+  aiEndpointOverride: '',
+};
+
+function loadSavedPreferences(): WorkstationPreferences {
+  try {
+    const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return DEFAULT_PREFERENCES;
+    const parsed = JSON.parse(raw) as Partial<WorkstationPreferences>;
+    return {
+      ...DEFAULT_PREFERENCES,
+      ...parsed,
+      theme:
+        parsed.theme === 'charcoal' ||
+        parsed.theme === 'obsidian' ||
+        parsed.theme === 'slate'
+          ? parsed.theme
+          : DEFAULT_PREFERENCES.theme,
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+function savePreferencesToStorage(prefs: WorkstationPreferences): void {
+  try {
+    localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 interface HistorySnapshot {
   parameters: Parameter[];
   objects: SceneObject[];
@@ -310,6 +374,8 @@ interface WorkstationState {
   inspectorOpen: boolean;
   rightDockMode: 'inspector' | 'aiTutor';
   shortcutsModalOpen: boolean;
+  preferencesOpen: boolean;
+  preferences: WorkstationPreferences;
   showFBD: boolean;
   telemetryOpen: boolean;
   measureMode: boolean;
@@ -343,6 +409,9 @@ interface WorkstationState {
   setInspectorOpen: (open: boolean) => void;
   setRightDockMode: (mode: 'inspector' | 'aiTutor') => void;
   setShortcutsModalOpen: (open: boolean) => void;
+  setPreferencesOpen: (open: boolean) => void;
+  updatePreferences: (patch: Partial<WorkstationPreferences>) => void;
+  resetPreferences: () => void;
   selectObject: (id: string | null, section?: InspectorSection) => void;
   setFocusedSection: (section: InspectorSection) => void;
   toggleShowGrid: () => void;
@@ -509,6 +578,7 @@ function getInitialData(): {
 }
 
 const initial = getInitialData();
+const initialPrefs = loadSavedPreferences();
 
 export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   parameters: initial.parameters,
@@ -522,22 +592,24 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   activeTab: 'Home',
   transformMode: 'translate',
   snapEnabled: false,
-  snapTranslate: 0.25,
-  snapRotateDeg: 15,
-  snapScale: 0.1,
+  snapTranslate: initialPrefs.snapTranslate,
+  snapRotateDeg: initialPrefs.snapRotateDeg,
+  snapScale: initialPrefs.snapScale,
   inspectorOpen: true,
   rightDockMode: 'inspector',
   shortcutsModalOpen: false,
-  showFBD: true,
-  telemetryOpen: true,
+  preferencesOpen: false,
+  preferences: initialPrefs,
+  showFBD: initialPrefs.defaultShowFBD,
+  telemetryOpen: initialPrefs.showTelemetryDrawer,
   measureMode: false,
   pendingMeasureStart: null,
   measurements: [],
-  autoPlayOnRecord: true,
+  autoPlayOnRecord: initialPrefs.autoPlayOnRecord,
 
   isPlaying: false,
   globalTime: initial.globalTime,
-  maxTime: 20,
+  maxTime: initialPrefs.maxTime,
   timeScale: initial.timeScale,
   simResetKey: 0,
   is2DMode: initial.is2DMode,
@@ -564,6 +636,45 @@ export const useWorkstationStore = create<WorkstationState>((set, get) => ({
   setInspectorOpen: (open) => set({ inspectorOpen: open }),
   setRightDockMode: (mode) => set({ rightDockMode: mode, inspectorOpen: true }),
   setShortcutsModalOpen: (open) => set({ shortcutsModalOpen: open }),
+  setPreferencesOpen: (open) => set({ preferencesOpen: open }),
+  updatePreferences: (patch) =>
+    set((s) => {
+      const next: WorkstationPreferences = { ...s.preferences, ...patch };
+      savePreferencesToStorage(next);
+      return {
+        preferences: next,
+        snapTranslate: next.snapTranslate,
+        snapRotateDeg: next.snapRotateDeg,
+        snapScale: next.snapScale,
+        maxTime: next.maxTime,
+        autoPlayOnRecord: next.autoPlayOnRecord,
+        telemetryOpen: next.showTelemetryDrawer,
+        ...(patch.defaultShowGrid !== undefined
+          ? { showGrid: patch.defaultShowGrid }
+          : {}),
+        ...(patch.defaultShowAxes !== undefined
+          ? { showAxes: patch.defaultShowAxes }
+          : {}),
+        ...(patch.defaultShowFBD !== undefined
+          ? { showFBD: patch.defaultShowFBD }
+          : {}),
+      };
+    }),
+  resetPreferences: () => {
+    savePreferencesToStorage(DEFAULT_PREFERENCES);
+    set({
+      preferences: DEFAULT_PREFERENCES,
+      snapTranslate: DEFAULT_PREFERENCES.snapTranslate,
+      snapRotateDeg: DEFAULT_PREFERENCES.snapRotateDeg,
+      snapScale: DEFAULT_PREFERENCES.snapScale,
+      maxTime: DEFAULT_PREFERENCES.maxTime,
+      autoPlayOnRecord: DEFAULT_PREFERENCES.autoPlayOnRecord,
+      telemetryOpen: DEFAULT_PREFERENCES.showTelemetryDrawer,
+      showGrid: DEFAULT_PREFERENCES.defaultShowGrid,
+      showAxes: DEFAULT_PREFERENCES.defaultShowAxes,
+      showFBD: DEFAULT_PREFERENCES.defaultShowFBD,
+    });
+  },
   selectObject: (id, section) =>
     set((s) => ({
       selectedObjectId: id,

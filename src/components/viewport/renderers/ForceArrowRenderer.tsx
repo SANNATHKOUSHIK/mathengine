@@ -54,7 +54,7 @@ function VectorArrow({
       {label && (
         <Html position={[0, visualLength + 0.22, 0]} center distanceFactor={14}>
           <div
-            className="pointer-events-none rounded bg-slate-950/85 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap shadow ring-1 ring-slate-700/80"
+            className="pointer-events-none rounded bg-zinc-950/85 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap shadow ring-1 ring-zinc-700/80"
             style={{ color }}
           >
             {label}

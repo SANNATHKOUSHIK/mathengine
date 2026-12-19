@@ -106,6 +106,17 @@ function SimulationClockDriver() {
   return null;
 }
 
+function CameraFovSync({ fov }: { fov: number }) {
+  const { camera } = useThree();
+  useEffect(() => {
+    if (camera instanceof THREE.PerspectiveCamera && camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, fov]);
+  return null;
+}
+
 function WorldAxes() {
   return (
     <group>
@@ -145,11 +156,19 @@ export function ViewportCanvas() {
   const measureMode = useWorkstationStore((s) => s.measureMode);
   const pendingMeasureStart = useWorkstationStore((s) => s.pendingMeasureStart);
   const setMeasureMode = useWorkstationStore((s) => s.setMeasureMode);
+  const preferences = useWorkstationStore((s) => s.preferences);
+
+  const themePalette =
+    preferences.theme === 'obsidian'
+      ? { bg: '#070709', cell: '#18181b', section: '#27272a', hemiGround: '#111114' }
+      : preferences.theme === 'slate'
+        ? { bg: '#0f172a', cell: '#1e293b', section: '#334155', hemiGround: '#1e293b' }
+        : { bg: '#121215', cell: '#27272a', section: '#3f3f46', hemiGround: '#18181b' };
 
   return (
-    <div className="relative h-full w-full flex-1 bg-slate-950">
+    <div className="relative h-full w-full flex-1 bg-[var(--cad-viewport)]">
       {measureMode && (
-        <div className="pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-500/50 bg-slate-950/90 px-3 py-1 text-xs text-cyan-200 shadow-lg backdrop-blur">
+        <div className="pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-500/50 bg-zinc-950/90 px-3 py-1 text-xs text-cyan-200 shadow-lg backdrop-blur">
           <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
           <span>
             {pendingMeasureStart
@@ -159,7 +178,7 @@ export function ViewportCanvas() {
           <button
             type="button"
             onClick={() => setMeasureMode(false)}
-            className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700 hover:text-white"
+            className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-700 hover:text-white"
           >
             Esc
           </button>
@@ -169,18 +188,23 @@ export function ViewportCanvas() {
       <ErrorBoundary fallbackTitle="3D Viewport Render Error">
         <Canvas
           shadows
-          dpr={[1, 2]}
-          camera={{ position: [12, 10, 12], fov: 45, near: 0.1, far: 5000 }}
+          dpr={preferences.highDpiViewport ? [1, 2] : 1}
+          camera={{
+            position: [12, 10, 12],
+            fov: preferences.cameraFov,
+            near: 0.1,
+            far: 5000,
+          }}
           onPointerMissed={() => {
             if (!measureMode) selectObject(null);
           }}
         >
-          <color attach="background" args={['#0f172a']} />
-          <fog attach="fog" args={['#0f172a', 150, 2500]} />
+          <color attach="background" args={[themePalette.bg]} />
+          <fog attach="fog" args={[themePalette.bg, 150, 2500]} />
 
           {/* Lighting */}
           <ambientLight intensity={0.55} />
-          <hemisphereLight args={['#cbd5e1', '#1e293b', 0.45]} />
+          <hemisphereLight args={['#d4d4d8', themePalette.hemiGround, 0.45]} />
           <directionalLight
             position={[14, 22, 12]}
             intensity={1.35}
@@ -202,10 +226,10 @@ export function ViewportCanvas() {
               position={[0, -0.002, 0]}
               cellSize={1}
               cellThickness={0.55}
-              cellColor="#1e293b"
+              cellColor={themePalette.cell}
               sectionSize={5}
               sectionThickness={1.1}
-              sectionColor="#334155"
+              sectionColor={themePalette.section}
               fadeDistance={180}
               fadeStrength={2.2}
             />
@@ -222,8 +246,9 @@ export function ViewportCanvas() {
           {/* Interactive 3D Measurement Lines */}
           <MeasurementTool />
 
-          {/* OrbitControls, Clock, and Media ExportBridge */}
+          {/* OrbitControls, Clock, FOV Sync, and Media ExportBridge */}
           <CameraController />
+          <CameraFovSync fov={preferences.cameraFov} />
           <SimulationClockDriver />
           <ExportBridge />
 

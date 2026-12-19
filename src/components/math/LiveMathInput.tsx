@@ -77,14 +77,14 @@ export function LiveMathInput({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-[11px] font-medium text-zinc-400">
           Equation ({rawMode ? 'ASCII / math.js' : 'Textbook MathLive'})
         </span>
         <button
           type="button"
           onClick={() => setRawMode((r) => !r)}
           title={rawMode ? 'Switch to MathLive textbook editor' : 'Switch to raw ASCII editor'}
-          className="flex items-center gap-1 rounded border border-slate-700/80 bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-sky-500/50 hover:text-sky-300"
+          className="flex items-center gap-1 rounded border border-zinc-700/80 bg-zinc-800/80 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:border-sky-500/50 hover:text-sky-300"
         >
           {rawMode ? (
             <>
@@ -106,12 +106,12 @@ export function LiveMathInput({
           value={value}
           onChange={(e) => onChange(sanitizeForMathJS(e.target.value))}
           placeholder={placeholder}
-          className="w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-1 font-mono text-xs text-sky-300 outline-none focus:border-sky-500"
+          className="w-full rounded border border-zinc-700/80 bg-zinc-950 px-2 py-1 font-mono text-xs text-sky-300 outline-none focus:border-sky-500"
         />
       ) : (
         <div
           ref={containerRef}
-          className="min-h-[34px] w-full rounded border border-slate-700/80 bg-slate-950 px-1.5 py-1 focus-within:border-sky-500"
+          className="min-h-[34px] w-full rounded border border-zinc-700/80 bg-zinc-950 px-1.5 py-1 focus-within:border-sky-500"
         />
       )}
     </div>
